@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { forgotPassword, resetPassword } from '@/lib/auth'
+import { AuthEditorialShell } from '@/components/auth/auth-editorial-shell'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -49,12 +49,8 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto mt-10">
-      <div className="px-6 pt-5">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-primary">
-          <ArrowLeft className="h-4 w-4" /> Back to Kamba
-        </Link>
-      </div>
+    <AuthEditorialShell eyebrow="ACCOUNT RECOVERY" title={resetDone ? 'Password updated' : 'Forgot password'} description={resetDone ? 'Your password has been changed. You can now sign in.' : codeSent ? 'Enter the one-time code sent to your email and choose a new password.' : 'Enter your email address to receive a password reset code.'}>
+    <Card className="w-full max-w-md mx-auto">
       <CardHeader>
         <CardTitle>{resetDone ? 'Password updated' : 'Forgot password'}</CardTitle>
         <CardDescription>
@@ -96,5 +92,6 @@ export default function ForgotPasswordPage() {
         )}
       </CardContent>
     </Card>
+    </AuthEditorialShell>
   )
 }
