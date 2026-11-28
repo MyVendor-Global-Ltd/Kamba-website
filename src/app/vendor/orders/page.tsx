@@ -205,7 +205,7 @@ export default function VendorOrdersPage() {
   }
 
   const handleConfirmHandover = async (orderId: string) => {
-    if (!/^\\d{6}$/.test(handoverCode)) {
+    if (!/^\d{6}$/.test(handoverCode)) {
       addToast({ type: 'error', title: 'Check the code', message: 'Enter the six-digit code sent to your Kamba order notifications.' })
       return
     }
@@ -548,7 +548,7 @@ export default function VendorOrdersPage() {
                         <div className="flex flex-col sm:flex-row gap-2">
                           <Input
                             value={handoverCode}
-                            onChange={(event) => setHandoverCode(event.target.value.replace(/\\D/g, '').slice(0, 6))}
+                            onChange={(event) => setHandoverCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
                             placeholder="6-digit handover code"
                             inputMode="numeric"
                             maxLength={6}
