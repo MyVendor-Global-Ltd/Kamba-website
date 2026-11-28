@@ -95,3 +95,23 @@
 @media(max-width:900px){.auth-editorial-grid{grid-template-columns:1fr;min-height:auto}.auth-visual-panel{min-height:440px}.kvist-hero{grid-template-columns:1fr}.kvist-hero-visual{min-height:390px}.kvist-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.kvist-service-feature{grid-template-columns:1fr}.kvist-service-image{min-height:300px}}
 @media(max-width:600px){.auth-editorial{padding:10px}.auth-editorial-header{height:52px;margin-bottom:10px;padding:0 13px}.auth-editorial-grid{gap:10px}.auth-form-panel{padding:26px 20px;border-radius:21px}.auth-visual-panel{min-height:370px;padding:15px;border-radius:21px}.auth-visual-tile{min-height:145px}.auth-visual-grid{gap:8px}.kvist-storefront,.kvist-product-page,.kvist-service-page{padding:9px}.kvist-store-nav{height:52px;grid-template-columns:1fr auto;padding:0 13px}.kvist-store-nav nav{display:none}.kvist-nav-actions{gap:10px}.kvist-hero{margin-top:9px;gap:9px}.kvist-hero-copy{padding:28px 22px;border-radius:20px}.kvist-hero-copy h1{font-size:clamp(2.8rem,13vw,4.4rem)}.kvist-hero-visual{min-height:330px;border-radius:20px}.kvist-marquee-section{margin:16px 0 20px}.kvist-section-heading{margin:0 3px 20px}.kvist-section-heading h2{font-size:2.8rem}.kvist-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kvist-service-section{padding:24px 16px;border-radius:19px}.kvist-service-image{min-height:230px}.kvist-about-section{grid-template-columns:1fr;margin-top:25px}.kvist-map-frame,.kvist-map-frame iframe{min-height:260px}.kvist-store-endline{font-size:8px;letter-spacing:.1em}}
 @media(prefers-reduced-motion:reduce){.kvist-marquee-track{animation:none!important}.kvist-product-image,.auth-visual-image{transition:none!important}}
+
+.kvist-footer{margin-top:40px;padding:clamp(28px,5vw,62px) clamp(20px,4vw,54px) 18px;border-radius:25px;background:#1d1c19;color:#f3f0e9;overflow:hidden}
+.kvist-footer-top{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.kvist-footer-top h2{margin:14px 0 0;font-size:clamp(2rem,4vw,3.6rem);line-height:.98;letter-spacing:-.07em}
+.kvist-footer-top h2 em{font-weight:450;color:#aaa59b}
+.kvist-footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:15px;padding-top:8px}
+.kvist-footer-links a,.kvist-footer-bottom a{color:#d4d0c8;font-size:12px;text-decoration:none}
+.kvist-footer-links a:hover,.kvist-footer-bottom a:hover{color:#fff}
+.kvist-footer-wordmark{display:block;margin:clamp(55px,10vw,125px) 0 28px;color:#f3f0e9;font-size:clamp(5rem,18vw,16rem);font-weight:750;letter-spacing:-.105em;line-height:.72;text-align:center;text-decoration:none;white-space:nowrap}
+.kvist-footer-bottom{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ffffff2b;padding-top:14px;color:#a9a49b;font-size:10px}
+.kvist-footer-bottom a{font-size:10px}
+.kvist-product-page [data-slot=card],.kvist-service-page [data-slot=card]{border:1px solid #e4dfd5!important;border-radius:20px!important;background:#fbfaf6!important;box-shadow:0 12px 30px #302a1b08!important}
+.kvist-product-page h1,.kvist-service-page h1{font-size:clamp(2.5rem,5vw,5rem)!important;line-height:.98!important;letter-spacing:-.075em!important;color:#1d1c19!important}
+.kvist-product-page h2,.kvist-service-page h2,.kvist-product-page h3,.kvist-service-page h3{letter-spacing:-.055em}
+.kvist-product-page button,.kvist-service-page button{border-radius:999px}
+.kvist-product-page img,.kvist-service-page img{border-radius:16px}
+.kvist-product-page .bg-ink,.kvist-service-page .bg-ink{background:#f3f0e9!important}
+.kvist-product-page .text-coral,.kvist-service-page .text-coral{color:#24543b!important}
+.kvist-product-page .bg-coral,.kvist-service-page .bg-coral{background:#24543b!important}
+@media(max-width:600px){.kvist-footer{margin-top:24px;padding:25px 17px 15px;border-radius:19px}.kvist-footer-top{grid-template-columns:1fr}.kvist-footer-links{grid-template-columns:repeat(2,minmax(0,1fr))}.kvist-footer-wordmark{font-size:18vw;margin:58px 0 22px}.kvist-footer-bottom{flex-wrap:wrap}.auth-back{font-size:0}.auth-back svg{width:18px;height:18px}}
