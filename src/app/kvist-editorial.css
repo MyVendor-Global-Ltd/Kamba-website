@@ -61,8 +61,8 @@
 .kvist-marquee-section{position:relative;overflow:hidden;margin:26px 0 48px;padding:16px 0 30px}
 .kvist-marquee-intro{display:flex;justify-content:space-between;margin:0 8px 13px;color:#817c72;font-size:9px;font-weight:700;letter-spacing:.16em}
 .kvist-marquee-row{position:relative;overflow:hidden;margin:7px 0;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.kvist-marquee-track{display:flex;width:max-content;gap:10px;animation:kvist-marquee-right 42s linear infinite}
-.kvist-marquee-row-2 .kvist-marquee-track{animation-name:kvist-marquee-left;animation-duration:34s}.kvist-marquee-row-3 .kvist-marquee-track{animation-duration:48s}
+.kvist-marquee-track{display:flex;width:max-content;gap:10px;animation:kvist-marquee-right 50s linear infinite}
+.kvist-marquee-row-2 .kvist-marquee-track{animation-name:kvist-marquee-left;animation-duration:37.5s}.kvist-marquee-row-3 .kvist-marquee-track{animation-duration:30s}
 .kvist-marquee-image{width:clamp(150px,18vw,250px);height:clamp(82px,10vw,130px);border-radius:13px;background-color:#e8e2d7;background-size:cover;background-position:center}
 .kvist-marquee-smoke{position:absolute;inset:25% 0 0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 35%,var(--kv-bg) 100%)}
 @keyframes kvist-marquee-right{to{transform:translateX(-50%)}}@keyframes kvist-marquee-left{from{transform:translateX(-50%)}to{transform:translateX(0)}}
@@ -115,3 +115,15 @@
 .kvist-product-page .text-coral,.kvist-service-page .text-coral{color:#24543b!important}
 .kvist-product-page .bg-coral,.kvist-service-page .bg-coral{background:#24543b!important}
 @media(max-width:600px){.kvist-footer{margin-top:24px;padding:25px 17px 15px;border-radius:19px}.kvist-footer-top{grid-template-columns:1fr}.kvist-footer-links{grid-template-columns:repeat(2,minmax(0,1fr))}.kvist-footer-wordmark{font-size:18vw;margin:58px 0 22px}.kvist-footer-bottom{flex-wrap:wrap}.auth-back{font-size:0}.auth-back svg{width:18px;height:18px}}
+
+.kvist-category-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 8px 34px}
+.kvist-category-card{position:relative;min-height:190px;overflow:hidden;border-radius:17px;background:#e4e2d8;color:#1d1c19;text-decoration:none}
+.kvist-category-card-0{grid-row:span 2;min-height:390px}.kvist-category-card-1{background:#e9e2d3}.kvist-category-card-2{background:#dce4ef}.kvist-category-card-3{background:#e4e8dc}
+.kvist-category-image{position:absolute;inset:0;background-position:center;background-size:cover;mix-blend-mode:multiply;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.kvist-category-card:hover .kvist-category-image{transform:scale(1.045)}
+.kvist-category-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,#f3f0e9dd)}
+.kvist-category-card-meta{position:absolute;z-index:1;left:14px;right:14px;bottom:13px;display:flex;justify-content:space-between;align-items:end;gap:8px}
+.kvist-category-card-meta>span:first-child{font-size:clamp(14px,1.6vw,20px);font-weight:650;letter-spacing:-.045em}
+.kvist-category-card-meta>span:last-child{display:flex;align-items:center;gap:5px;color:#69655d;font-size:9px;white-space:nowrap}
+@media(max-width:900px){.kvist-category-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.kvist-category-card-0{grid-row:span 1;min-height:190px}}
+@media(max-width:600px){.kvist-category-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-inline:3px}.kvist-category-card{min-height:150px;border-radius:13px}.kvist-category-card-0{grid-row:span 2;min-height:310px}.kvist-category-card-meta{left:10px;right:10px;bottom:10px;flex-direction:column;align-items:flex-start;gap:3px}.kvist-category-card-meta>span:first-child{font-size:14px}}
