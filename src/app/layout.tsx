@@ -8,6 +8,7 @@ import { ToastProvider } from '@/components/ui/toast'
 import { AppChrome } from '@/components/layout/app-chrome'
 import { FirebaseForegroundNotifications } from '@/components/notifications/FirebaseForegroundNotifications'
 import './globals.css'
+import './kvist-editorial.css'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
