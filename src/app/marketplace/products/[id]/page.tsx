@@ -80,9 +80,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
   } : null
 
   return (
-    <>
+    <main className="kvist-product-page">
       {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />}
       <ProductDetailClientPage initialProduct={product} />
-    </>
+    </main>
   )
 }
