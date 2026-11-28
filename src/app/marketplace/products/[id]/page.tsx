@@ -5,6 +5,7 @@ import type { Product } from '@/types/commerce'
 
 type ProductSeo = Product & {
   store_slug?: string
+  business_slug?: string
   store_name?: string
   original_price?: number
   average_rating?: number
@@ -14,8 +15,8 @@ type ProductSeo = Product & {
 type PageProps = { params: Promise<{ id: string }> }
 
 function productUrl(product: ProductSeo) {
-  return product.store_slug
-    ? `https://www.kamba.ng/store/${encodeURIComponent(product.store_slug)}/product/${encodeURIComponent(product.id)}`
+  return (product.business_slug || product.store_slug)
+    ? `https://www.kamba.ng/store/${encodeURIComponent(product.business_slug || product.store_slug || '')}/product/${encodeURIComponent(product.id)}`
     : `https://www.kamba.ng/marketplace/products/${encodeURIComponent(product.id)}`
 }
 
