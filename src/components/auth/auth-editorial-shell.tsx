@@ -16,7 +16,7 @@ export function AuthEditorialShell({ children, eyebrow, title, description }: Pr
   return (
     <main className="auth-editorial min-h-[calc(100vh-2rem)]">
       <header className="auth-editorial-header">
-        <Link href="/" className="auth-brand"><KambaLogo iconSize={34} href="/" /><span>KAMBA</span></Link>
+        <div className="auth-brand"><KambaLogo iconSize={34} href="/" /></div>
         <Link href="/" className="auth-back"><ArrowLeft size={15} /> Back to Kamba</Link>
       </header>
       <div className="auth-editorial-grid">
