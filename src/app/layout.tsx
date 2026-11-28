@@ -64,6 +64,7 @@ export const metadata: Metadata = {
   },
   description: 'Discover products, independent shops and trusted services near you in Nigeria. Compare local prices, shop from nearby sellers and arrange convenient delivery or pickup with Kamba.',
   applicationName: 'Kamba',
+  icons: { icon: [{ url: '/favicon.png', type: 'image/png' }], shortcut: ['/favicon.png'], apple: [{ url: '/favicon.png', type: 'image/png' }] },
   category: 'shopping',
   openGraph: {
     type: 'website',
