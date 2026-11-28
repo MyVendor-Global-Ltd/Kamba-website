@@ -14,7 +14,7 @@ const visualTiles = [
 
 export function AuthEditorialShell({ children, eyebrow, title, description }: Props) {
   return (
-    <main className="auth-editorial min-h-[calc(100vh-2rem)]">
+    <div className="auth-editorial min-h-[calc(100vh-2rem)]">
       <header className="auth-editorial-header">
         <div className="auth-brand"><KambaLogo iconSize={34} href="/" /></div>
         <Link href="/" className="auth-back"><ArrowLeft size={15} /> Back to Kamba</Link>
@@ -43,6 +43,6 @@ export function AuthEditorialShell({ children, eyebrow, title, description }: Pr
           <div className="auth-visual-caption"><span>DISCOVER SOMETHING CLOSE.</span><ArrowRight size={17} /></div>
         </aside>
       </div>
-    </main>
+    </div>
   )
 }
