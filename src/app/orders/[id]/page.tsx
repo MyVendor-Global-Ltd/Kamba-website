@@ -27,6 +27,7 @@ interface Order {
   status: string
   payment_status: string
   delivery_status: string
+  buyer_confirmed_at?: string | null
   delivery_type?: 'delivery' | 'pickup'
   subtotal: number
   platform_fee: number
@@ -74,6 +75,8 @@ export default function OrderDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [activeTab, setActiveTab] = useState<'details' | 'tracking'>('details')
+  const [handoverCode, setHandoverCode] = useState<string | null>(null)
+  const [confirmingDelivery, setConfirmingDelivery] = useState(false)
 
   const loadOrder = useCallback(async () => {
     try {
@@ -98,6 +101,7 @@ export default function OrderDetailPage() {
         order_number: raw.order_number || raw.id || id,
         payment_status: raw.payment_status || 'unknown',
         delivery_status: raw.delivery_status || 'not available',
+        buyer_confirmed_at: raw.buyer_confirmed_at || null,
         delivery_type: raw.delivery_type || 'delivery',
         subtotal: Number(raw.subtotal || 0),
         platform_fee: Number(raw.platform_fee || 0),
@@ -132,6 +136,39 @@ export default function OrderDetailPage() {
   useEffect(() => {
     void Promise.resolve().then(loadOrder)
   }, [loadOrder])
+
+  const handleConfirmDelivery = async () => {
+    if (!order) return
+    setConfirmingDelivery(true)
+    try {
+      const result = await apiJson<{
+        handover_code?: string
+        payment_status: string
+        buyer_confirmed?: boolean
+        message?: string
+      }>(`/commerce/orders/${encodeURIComponent(order.id)}/delivery/confirm`, { method: 'POST' })
+      if (result.handover_code) setHandoverCode(result.handover_code)
+      setOrder((current) => current ? {
+        ...current,
+        buyer_confirmed_at: current.buyer_confirmed_at || new Date().toISOString(),
+        status: current.delivery_type === 'delivery' ? 'delivered' : current.status,
+        payment_status: result.payment_status || current.payment_status,
+      } : current)
+      addToast({
+        type: 'success',
+        title: result.handover_code ? 'Handover code generated' : 'Receipt confirmed',
+        message: result.message || 'Your delivery confirmation has been recorded.',
+      })
+    } catch (err) {
+      addToast({
+        type: 'error',
+        title: 'Could not confirm delivery',
+        message: err instanceof Error ? err.message : 'Please try again.',
+      })
+    } finally {
+      setConfirmingDelivery(false)
+    }
+  }
 
   const handleReorder = async () => {
     if (!order) return
@@ -303,6 +340,32 @@ export default function OrderDetailPage() {
             Retry
           </Button>
         </div>
+      )}
+
+      {order.delivery_type === 'delivery' && order.payment_status === 'held' &&
+        ['shipped', 'delivered'].includes(order.status.toLowerCase()) && (
+        <Card variant="outlined" className="border-primary/30">
+          <CardHeader>
+            <CardTitle className="text-text-primary">Confirm your delivery</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {handoverCode ? (
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 text-center">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-text-secondary">Your handover code</p>
+                <p className="mt-2 font-mono text-4xl font-bold tracking-[0.3em] text-primary">{handoverCode}</p>
+                <p className="mt-3 text-sm leading-6 text-text-secondary">Show this code to the rider or read it to the vendor on the phone. The vendor has also received a copy in the Kamba order notifications. Wait for the vendor to confirm before accepting the package.</p>
+              </div>
+            ) : order.buyer_confirmed_at ? (
+              <p className="text-sm leading-6 text-text-secondary">You have confirmed receipt. Your vendor has the handover code in their Kamba order notifications. If you need to show it again, generate a fresh code below.</p>
+            ) : (
+              <p className="text-sm leading-6 text-text-secondary">When the rider is with you and the package is ready to be handed over, confirm that you have received it to generate your handover code. The vendor will receive the same code and can confirm the handover to release payment immediately.</p>
+            )}
+            <Button className="w-full sm:w-auto" onClick={() => void handleConfirmDelivery()} disabled={confirmingDelivery}>
+              {confirmingDelivery ? 'Generating code…' : order.buyer_confirmed_at ? 'Generate a new handover code' : 'Confirm delivery and generate code'}
+            </Button>
+            <p className="text-xs leading-5 text-text-tertiary">If the vendor cannot confirm immediately, Kamba will automatically release the funds at midnight after your confirmation has been recorded.</p>
+          </CardContent>
+        </Card>
       )}
 
       {/* Order Progress Timeline */}
