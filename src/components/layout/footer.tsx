@@ -62,9 +62,12 @@ export function Footer() {
           ))}
         </div>
 
-        <Link href="/" className="kamba-footer-wordmark" aria-label="Kamba home">
-          KAMBA
-        </Link>
+        <div className="kamba-footer-brand">
+          <Link href="/" className="kamba-footer-wordmark" aria-label="Kamba home">
+            KAMBA
+          </Link>
+          <p className="kamba-footer-tagline">Makes it easy.</p>
+        </div>
 
         <div className="kamba-footer-bottom">
           <p>© {new Date().getFullYear()} Kamba. All rights reserved.</p>
