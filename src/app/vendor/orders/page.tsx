@@ -34,6 +34,7 @@ interface VendorOrderDetail {
   items?: VendorOrderDetailItem[]
   delivery_address?: { address_line?: string; city?: string; state?: string; recipient_name?: string } | null
   payment_status?: string
+  buyer_confirmed_at?: string | null
   delivery_status?: string
   payment_method?: string
 }
@@ -63,6 +64,7 @@ interface Order {
   customer: { name: string }
   item_count?: number
   delivery_type?: 'pickup' | 'delivery'
+  buyer_confirmed_at?: string | null
 }
 
 const statusFlow = [
@@ -96,6 +98,8 @@ export default function VendorOrdersPage() {
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null)
   const [loadingOrderDetails, setLoadingOrderDetails] = useState<string | null>(null)
   const [updatingOrder, setUpdatingOrder] = useState<string | null>(null)
+  const [handoverCode, setHandoverCode] = useState('')
+  const [confirmingHandover, setConfirmingHandover] = useState<string | null>(null)
 
   const loadOrders = useCallback(async () => {
     try {
@@ -200,6 +204,34 @@ export default function VendorOrdersPage() {
     }
   }
 
+  const handleConfirmHandover = async (orderId: string) => {
+    if (!/^\\d{6}$/.test(handoverCode)) {
+      addToast({ type: 'error', title: 'Check the code', message: 'Enter the six-digit code sent to your Kamba order notifications.' })
+      return
+    }
+    setConfirmingHandover(orderId)
+    try {
+      const result = await apiJson<{ payment_status: string; message?: string }>(
+        `/commerce/vendor/orders/${encodeURIComponent(orderId)}/delivery/confirm`,
+        { method: 'POST', body: JSON.stringify({ code: handoverCode }) },
+      )
+      setOrders((previous) => previous.map((order) => order.id === orderId
+        ? { ...order, status: 'delivered', payment_status: result.payment_status || 'released' }
+        : order))
+      setHandoverCode('')
+      addToast({
+        type: 'success',
+        title: result.payment_status === 'released' ? 'Payment released' : 'Code verified',
+        message: result.message || 'The handover code was verified.',
+      })
+      void loadOrders()
+    } catch (err) {
+      addToast({ type: 'error', title: 'Could not confirm handover', message: err instanceof Error ? err.message : 'Please try again.' })
+    } finally {
+      setConfirmingHandover(null)
+    }
+  }
+
   const getNextStatus = (currentStatus: string) => {
     const current = statusFlow.find(s => s.key === currentStatus.toLowerCase())
     return current?.next || null
@@ -283,6 +315,7 @@ export default function VendorOrdersPage() {
         } : order.shipping_address,
         customer: { name: raw.delivery_address?.recipient_name || order.customer.name },
         payment_status: raw.payment_status || order.payment_status,
+        buyer_confirmed_at: raw.buyer_confirmed_at || null,
         delivery_status: raw.delivery_status || order.delivery_status,
         payment_method: raw.payment_method || order.payment_method,
       } : order))
@@ -505,6 +538,32 @@ export default function VendorOrdersPage() {
                         </div>
                       </div>
                     </div>
+
+                    {order.delivery_type === 'delivery' && order.buyer_confirmed_at && order.payment_status === 'held' && (
+                      <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
+                        <div>
+                          <h4 className="font-semibold text-text-primary">Confirm buyer handover</h4>
+                          <p className="mt-1 text-sm leading-6 text-text-secondary">The buyer has confirmed receipt and a copy of the handover code was sent to your Kamba order notifications. Enter that code to release payment immediately.</p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <Input
+                            value={handoverCode}
+                            onChange={(event) => setHandoverCode(event.target.value.replace(/\\D/g, '').slice(0, 6))}
+                            placeholder="6-digit handover code"
+                            inputMode="numeric"
+                            maxLength={6}
+                            className="sm:max-w-xs font-mono tracking-[0.2em]"
+                          />
+                          <Button
+                            onClick={() => void handleConfirmHandover(order.id)}
+                            disabled={confirmingHandover === order.id || handoverCode.length !== 6}
+                          >
+                            {confirmingHandover === order.id ? 'Verifying…' : 'Confirm handover & release funds'}
+                          </Button>
+                        </div>
+                        <p className="text-xs leading-5 text-text-tertiary">If you cannot confirm now, Kamba will release the funds automatically at midnight because the buyer’s confirmation is already recorded.</p>
+                      </div>
+                    )}
 
                     {/* Status Actions */}
                     <div className="mt-4 pt-4 border-t border-ink-raised/30">
