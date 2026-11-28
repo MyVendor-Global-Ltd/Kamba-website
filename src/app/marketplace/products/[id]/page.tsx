@@ -13,8 +13,10 @@ type ProductSeo = Product & {
 
 type PageProps = { params: Promise<{ id: string }> }
 
-function productUrl(id: string) {
-  return `https://www.kamba.ng/marketplace/products/${encodeURIComponent(id)}`
+function productUrl(product: ProductSeo) {
+  return product.store_slug
+    ? `https://www.kamba.ng/store/${encodeURIComponent(product.store_slug)}/product/${encodeURIComponent(product.id)}`
+    : `https://www.kamba.ng/marketplace/products/${encodeURIComponent(product.id)}`
 }
 
 function jsonLd(value: Record<string, unknown>) {
@@ -42,7 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? `${product.description.trim().slice(0, 110)} Listed for ${formatNaira(product.price)} by ${product.store_name || 'a local seller'} on Kamba.`
     : `Check the current price of ${product.name} from ${product.store_name || 'a local seller'} on Kamba. Discover products from independent Nigerian stores.`
   const images = (product.images?.length ? product.images : product.image_url ? [product.image_url] : []).filter(Boolean) as string[]
-  const url = productUrl(id)
+  const url = productUrl(product)
 
   return {
     title,
@@ -71,7 +73,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       : undefined,
     offers: {
       '@type': 'Offer',
-      url: productUrl(id),
+      url: productUrl(product),
       price,
       priceCurrency: 'NGN',
       availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
