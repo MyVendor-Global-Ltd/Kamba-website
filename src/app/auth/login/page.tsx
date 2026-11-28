@@ -2,13 +2,13 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { AuthEditorialShell } from '@/components/auth/auth-editorial-shell'
 
 function safeCallback(value: string | null) {
   if (!value) return '/account'
@@ -47,12 +47,8 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto mt-10">
-      <div className="px-6 pt-5">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-primary">
-          <ArrowLeft className="h-4 w-4" /> Back to Kamba
-        </Link>
-      </div>
+    <AuthEditorialShell eyebrow="WELCOME BACK" title="Sign in" description="Your local finds, saved items and orders — all in one place.">
+    <Card className="w-full max-w-md mx-auto">
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
         <CardDescription>Enter your email and password to access your account.</CardDescription>
@@ -87,5 +83,6 @@ export default function LoginPage() {
         </p>
       </CardContent>
     </Card>
+    </AuthEditorialShell>
   )
 }

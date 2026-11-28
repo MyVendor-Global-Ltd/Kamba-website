@@ -8,6 +8,7 @@ import { ToastProvider } from '@/components/ui/toast'
 import { AppChrome } from '@/components/layout/app-chrome'
 import { FirebaseForegroundNotifications } from '@/components/notifications/FirebaseForegroundNotifications'
 import './globals.css'
+import './kvist-editorial.css'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -63,6 +64,7 @@ export const metadata: Metadata = {
   },
   description: 'Discover products, independent shops and trusted services near you in Nigeria. Compare local prices, shop from nearby sellers and arrange convenient delivery or pickup with Kamba.',
   applicationName: 'Kamba',
+  icons: { icon: [{ url: '/favicon.png', type: 'image/png' }], shortcut: ['/favicon.png'], apple: [{ url: '/favicon.png', type: 'image/png' }] },
   category: 'shopping',
   openGraph: {
     type: 'website',

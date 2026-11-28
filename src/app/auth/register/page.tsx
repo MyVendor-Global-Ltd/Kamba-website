@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { checkUsernameAvailability } from '@/lib/auth'
@@ -10,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { AuthEditorialShell } from '@/components/auth/auth-editorial-shell'
 
 type Availability = 'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'error'
 
@@ -126,12 +126,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto mt-10">
-      <div className="px-6 pt-5">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-primary">
-          <ArrowLeft className="h-4 w-4" /> Back to Kamba
-        </Link>
-      </div>
+    <AuthEditorialShell eyebrow="JOIN KAMBA" title="Create account" description="Find what you need nearby, save your favourites and shop from local businesses.">
+    <Card className="w-full max-w-md mx-auto">
       <CardHeader>
         <CardTitle>Create your Kamba account</CardTitle>
         <CardDescription>Choose your username, add your email and create a password. You can add a phone number later when it is needed for delivery.</CardDescription>
@@ -176,5 +172,6 @@ export default function RegisterPage() {
         <p className="text-center text-sm text-muted-foreground mt-6">Already have an account?{' '}<Link href={`/auth/login?callbackUrl=${encodeURIComponent(callbackUrl)}`} className="font-medium">Sign in</Link></p>
       </CardContent>
     </Card>
+    </AuthEditorialShell>
   )
 }

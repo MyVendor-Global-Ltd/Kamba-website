@@ -97,9 +97,9 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   } : null
 
   return (
-    <>
+    <div className="kvist-service-page">
       {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />}
       <ServiceDetailClientPage initialService={service} />
-    </>
+    </div>
   )
 }

@@ -26,6 +26,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   const { state } = useAuth()
   const isAuthRoute = pathname === '/auth' || pathname.startsWith('/auth/')
   const isOtpVerificationRoute = pathname === '/auth/otp/verify'
+  const isStorefrontRoute = /^\/store\/[^/]+$/.test(pathname)
   const isDashboardRoute = state.isAuthenticated && (
     pathname === '/account' || pathname.startsWith('/account/') ||
     pathname === '/orders' || (pathname.startsWith('/orders/') && pathname !== '/orders/confirmation') ||
@@ -82,7 +83,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {!isAuthRoute && !isDashboardRoute && <Header />}
+      {!isAuthRoute && !isDashboardRoute && !isStorefrontRoute && <Header />}
       {isDashboardRoute ? (
         <AuthGuard><DashboardShell><div key={pathname} className="app-main page-enter min-w-0 w-full">{children}</div></DashboardShell></AuthGuard>
       ) : (
@@ -90,7 +91,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       )}
       {isAuthRoute
         ? !isOtpVerificationRoute && <AuthLegalFooter />
-        : !isDashboardRoute
+        : !isDashboardRoute && !isStorefrontRoute
           ? <Footer />
           : null}
     </>
