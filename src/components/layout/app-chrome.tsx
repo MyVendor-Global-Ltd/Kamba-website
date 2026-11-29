@@ -91,7 +91,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       )}
       {isAuthRoute
         ? !isOtpVerificationRoute && <AuthLegalFooter />
-        : !isDashboardRoute && !isStorefrontRoute
+        : !isDashboardRoute
           ? <Footer />
           : null}
     </>
