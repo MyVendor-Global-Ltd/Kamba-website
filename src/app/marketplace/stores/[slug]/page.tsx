@@ -25,8 +25,8 @@ type StoreSeo = {
 
 type PageProps = { params: Promise<{ slug: string }> }
 
-function storeUrl(slug: string) {
-  return `https://www.kamba.ng/store/${encodeURIComponent(slug)}`
+function storeUrl(slug: string, businessSlug?: string | null) {
+  return `https://www.kamba.ng/store/${encodeURIComponent(businessSlug || slug)}`
 }
 
 function jsonLd(value: Record<string, unknown>) {
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     'Browse prices and shop from an independent Nigerian store.',
   ].filter(Boolean).join(' ').slice(0, 300)
   const images = [store.store_image_url, store.store_logo_url, ...(store.store_slideshow_images || [])].filter((image): image is string => Boolean(image))
-  const url = storeUrl(slug)
+  const url = storeUrl(slug, store.business_profiles?.business_slug)
 
   return {
     title,
@@ -85,7 +85,7 @@ export default async function StoreDetailPage({ params }: PageProps) {
     '@type': 'OnlineStore',
     name,
     description: store.description || store.business_profiles?.tagline || `Shop products from ${name} on Kamba.`,
-    url: storeUrl(slug),
+    url: storeUrl(slug, store.business_profiles?.business_slug),
     image: [store.store_image_url, store.store_logo_url, ...(store.store_slideshow_images || [])].filter(Boolean),
     logo: store.store_logo_url || undefined,
     category: store.category || undefined,
