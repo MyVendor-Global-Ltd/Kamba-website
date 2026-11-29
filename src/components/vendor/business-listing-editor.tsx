@@ -64,7 +64,9 @@ async function resizeBrandImage(file: File): Promise<File> {
   try {
     const bitmap = await createImageBitmap(file)
     const maxDimension = 1920
-    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height))
+    const largestDimension = Math.max(bitmap.width, bitmap.height)
+    if (largestDimension <= maxDimension) { bitmap.close(); return file }
+    const scale = maxDimension / largestDimension
     const width = Math.max(1, Math.round(bitmap.width * scale))
     const height = Math.max(1, Math.round(bitmap.height * scale))
     const canvas = document.createElement('canvas')
@@ -75,7 +77,7 @@ async function resizeBrandImage(file: File): Promise<File> {
     context.drawImage(bitmap, 0, 0, width, height)
     bitmap.close()
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.88))
-    if (!blob || blob.size >= file.size || blob.type !== 'image/webp') return file
+    if (!blob || blob.type !== 'image/webp') return file
     const baseName = file.name.replace(/\\.[^.]+$/, '') || 'kamba-image'
     return new File([blob], baseName + '.webp', { type: 'image/webp', lastModified: Date.now() })
   } catch {
