@@ -539,11 +539,11 @@ export default function VendorOrdersPage() {
                       </div>
                     </div>
 
-                    {order.delivery_type === 'delivery' && order.buyer_confirmed_at && order.payment_status === 'held' && (
+                    {order.buyer_confirmed_at && order.payment_status === 'held' && (
                       <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
                         <div>
                           <h4 className="font-semibold text-text-primary">Confirm buyer handover</h4>
-                          <p className="mt-1 text-sm leading-6 text-text-secondary">The buyer has confirmed receipt and a copy of the handover code was sent to your Kamba order notifications. If the rider is on the phone, ask them to wait. Enter the code to verify the handover and release payment immediately.</p>
+                          <p className="mt-1 text-sm leading-6 text-text-secondary">The buyer has confirmed receipt and a copy of the handover code was sent to your Kamba order notifications. For pickup, verify it before handing over the item; for delivery, ask the rider to wait until you verify it. Enter the code to confirm the handover and release payment immediately.</p>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-2">
                           <Input
