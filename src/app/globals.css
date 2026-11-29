@@ -695,3 +695,26 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
     letter-spacing: .16em;
   }
 }
+
+
+/* Store catalogue: consistent, product-led filtered results. */
+.kvist-catalogue-results{display:grid;gap:clamp(2rem,5vw,4rem)}
+.kvist-catalogue-feature{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:440px;overflow:hidden;border:1px solid var(--border);border-radius:clamp(1.25rem,2.5vw,2rem);background:var(--surface)}
+.kvist-catalogue-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(1.5rem,4vw,3.5rem)}
+.kvist-catalogue-copy h3{max-width:15ch;margin:1rem 0 0;font-size:clamp(1.8rem,3.6vw,3.3rem);line-height:1.06;letter-spacing:-.045em}
+.kvist-catalogue-description{max-width:38rem;margin:1rem 0 0;color:var(--text-secondary);font-size:.95rem;line-height:1.8}
+.kvist-catalogue-facts{display:flex;align-items:center;gap:1rem;margin:1.4rem 0 1.6rem}
+.kvist-catalogue-facts strong{font-size:1.25rem;color:var(--primary)}
+.kvist-catalogue-facts span{padding:.35rem .7rem;border:1px solid var(--border);border-radius:999px;color:var(--text-secondary);font-size:.72rem;font-weight:650}
+.kvist-catalogue-feature-image{position:relative;display:grid;min-height:360px;place-items:center;overflow:hidden;background:var(--background);text-decoration:none}
+.kvist-catalogue-feature-image img{width:100%;height:100%;min-height:360px;max-height:620px;object-fit:cover;transition:transform 400ms ease}
+.kvist-catalogue-feature-image:hover img{transform:scale(1.025)}
+.kvist-catalogue-feature-image span{color:var(--text-tertiary);font-size:.85rem}
+.kvist-catalogue-more{min-width:0}
+.kvist-catalogue-strip{display:flex;gap:1rem;overflow-x:auto;padding:.25rem .1rem 1rem;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain}
+.kvist-catalogue-strip>.kvist-product-card{flex:0 0 min(260px,76vw);scroll-snap-align:start}
+.kvist-catalogue-empty{display:grid;justify-items:start;gap:.75rem;padding:clamp(1.5rem,4vw,3rem);border:1px solid var(--border);border-radius:1.5rem;background:var(--surface)}
+.kvist-catalogue-empty h3{font-size:1.5rem}
+.kvist-catalogue-empty p{color:var(--text-secondary)}
+@media(max-width:760px){.kvist-catalogue-feature{grid-template-columns:1fr}.kvist-catalogue-feature-image{grid-row:1;min-height:280px}.kvist-catalogue-feature-image img{min-height:280px;max-height:440px}.kvist-catalogue-copy{padding:1.5rem}.kvist-catalogue-copy h3{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){.kvist-catalogue-feature-image img{transition:none}}
