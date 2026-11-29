@@ -158,3 +158,11 @@
 .kvist-store-slide-dots button { width:7px; height:7px; padding:0; border:0; border-radius:99px; background:rgba(255,255,255,.55); transition:width .25s ease,background .25s ease; }
 .kvist-store-slide-dots button.is-active { width:24px; background:var(--gold); }
 @media(prefers-reduced-motion:reduce){.kvist-store-slide{transition:none;transform:none}}
+
+.kvist-storefront .kvist-store-nav nav a,.kvist-storefront .kvist-nav-actions>a { color:var(--text-secondary); font-family:var(--font-ui); }
+.kvist-storefront .kvist-bag { background:var(--primary)!important; color:var(--primary-foreground)!important; }
+.kvist-storefront .kvist-hero-copy h1 em,.kvist-storefront .kvist-section-heading h2 em,.kvist-storefront .kvist-about-copy h2 em { color:var(--gold); }
+.kvist-storefront .kvist-hero-meta,.kvist-storefront .kvist-location,.kvist-storefront .kvist-collection-heading span,.kvist-storefront .kvist-store-endline { color:var(--text-secondary)!important; }
+.kvist-storefront .kvist-product-card-meta span:first-child { color:var(--primary); }
+.kvist-storefront .kvist-map-placeholder { color:var(--text-secondary); }
+.kvist-storefront .kvist-product-collection { border-color:var(--border); }
