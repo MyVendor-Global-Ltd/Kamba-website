@@ -54,6 +54,27 @@ interface CheckoutApiResponse {
   created_at?: string
 }
 
+
+function getPaymentAttemptKey(checkoutId: string): string {
+  const storageKey = `kamba:checkout-payment-attempt:${checkoutId}`
+  try {
+    const existing = sessionStorage.getItem(storageKey)
+    if (existing && existing.length >= 8) return existing
+  } catch {
+    // Session storage is optional; payment status remains backend-authoritative.
+  }
+
+  const key = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `kamba-payment-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  try {
+    sessionStorage.setItem(storageKey, key)
+  } catch {
+    // The request can still proceed when browser storage is unavailable.
+  }
+  return key
+}
+
 function CheckoutPaymentContent() {
   const searchParams = useSearchParams()
   const checkoutId = searchParams.get('checkout_id')
@@ -99,7 +120,7 @@ function CheckoutPaymentContent() {
         currency: string
         payment_instructions: PaymentInstructions
         payment_status: string
-      }>(`/commerce/marketplace-checkouts/${encodeURIComponent(checkoutId)}/payment`, { method: 'POST', headers: { 'Idempotency-Key': crypto.randomUUID() } })
+      }>(`/commerce/marketplace-checkouts/${encodeURIComponent(checkoutId)}/payment`, { method: 'POST', headers: { 'Idempotency-Key': getPaymentAttemptKey(checkoutId) } })
       setInstructions(result.payment_instructions)
       addToast({ type: 'success', title: 'Payment instructions ready', message: 'Use the exact amount and temporary account details shown below.' })
     } catch (err) {
