@@ -5,7 +5,7 @@
 - Branch: `redesign/kamba-complete-ui`
 - Website baseline: `ace3c40` — `Keep Stitch storefront reference mobile-only (#87)`
 - Backend contract baseline: `6abe948` — merged `independent-store-fulfilment-refunds`
-- Latest pushed commit before this verification checkpoint: `8d632ee` — `feat: redesign public Kamba marketplace entry`
+- Latest pushed commit: `07daa15` — `test: verify redesign homepage preview`
 - Scope: website repository only. Backend checkout at `/home/ubuntu/Kamba-backend` is read-only reference material.
 
 ## Completed
@@ -32,6 +32,7 @@
 - Preserved the existing footer, legal routes, guest browsing and route architecture.
 - Fixed a pre-existing invalid arbitrary-value class selector in the global stylesheet by expressing the same dark-mode matching through valid class-attribute selectors. This was required for the Next.js 16/Turbopack development preview to compile; the original selector is also present on `main`.
 - Added an explicit `q` field name, `/search` form action, and form-data fallback so homepage search preserves the existing `/search?q=...` route under native and scripted submission.
+- Replaced the static hero card stack with a three-image editorial slideshow using local generated imagery, crossfade transitions, story captions, previous/next controls, pause/play, slide tabs, reduced-motion behavior, and a smoky gradient that blends into the discovery section.
 
 ## Remaining checkpoints
 
@@ -54,6 +55,9 @@
 - `docs/DESIGN_RESEARCH.md`
 - `src/app/page.tsx`
 - `src/app/globals.css`
+- `public/kamba-hero-market.jpg`
+- `public/kamba-hero-community.jpg`
+- `public/kamba-hero-craft.jpg`
 
 ## Known constraints and bugs carried forward
 
@@ -76,6 +80,7 @@
 - Managed-browser desktop visual inspection completed: editorial hero, responsive-looking discovery layout, footer/legal content, route targets, no horizontal overflow at the available 1280px viewport, and a `:focus-visible` rule were observed. Reduced-motion CSS support is present; the browser preference was not enabled for this run.
 - Public route smoke checks returned HTTP 200 for `/`, `/search?q=handmade%20bags`, products, stores, services, vendor onboarding, Terms, Privacy and FAQ.
 - The managed browser did not provide a reliable viewport-resize control in this environment, and its click/hydration bridge did not expose a verifiable menu state transition; mobile screenshot and menu open/close remain explicit follow-up checks rather than claimed passes.
+- Hero slideshow visual inspection completed at the available desktop viewport: the image panel layers correctly, the smoky bottom transition is visible, and accessible controls/tabs are present. The browser click bridge did not expose a reliable state transition for the controls, so manual slide advancement remains a follow-up interaction check.
 
 ## Next recommended task
 

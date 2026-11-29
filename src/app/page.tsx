@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, MapPin, Package, Search, Sparkles, Store, Wrench } from 'lucide-react'
+import { ArrowLeft, ArrowRight, MapPin, Package, Pause, Play, Search, Sparkles, Store, Wrench } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { StoreShowcase } from '@/components/marketplace/store-showcase'
 
@@ -13,14 +13,28 @@ const quickLinks = [
   { href: '/marketplace/services', label: 'Find a service', detail: 'People who can help get it done', icon: Wrench },
 ]
 
+const heroSlides = [
+  { src: '/kamba-hero-market.jpg', alt: 'A warm market table with woven baskets, ceramics and everyday goods', kicker: 'SHOP YOUR AREA', title: 'Good finds are closer than you think.' },
+  { src: '/kamba-hero-community.jpg', alt: 'A sunlit neighborhood storefront framed by plants and a bicycle', kicker: 'YOUR COMMUNITY', title: 'Meet the places that make your area feel like home.' },
+  { src: '/kamba-hero-craft.jpg', alt: 'Hands arranging handmade craft goods and folded textiles on a worktable', kicker: 'MADE NEARBY', title: 'Find something made with a human touch.' },
+]
+
 export default function Home() {
   const router = useRouter()
   const { state } = useAuth()
   const [searchTerm, setSearchTerm] = useState('')
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [slideshowPaused, setSlideshowPaused] = useState(false)
 
   useEffect(() => {
     if (!state.isLoading && state.isAuthenticated) router.replace('/marketplace')
   }, [state.isLoading, state.isAuthenticated, router])
+
+  useEffect(() => {
+    if (slideshowPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const interval = window.setInterval(() => setActiveSlide((slide) => (slide + 1) % heroSlides.length), 5200)
+    return () => window.clearInterval(interval)
+  }, [slideshowPaused])
 
   if (state.isAuthenticated) return null
 
@@ -69,25 +83,33 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="home-hero-feature motion-enter-up">
-            <div className="home-feature-orbit" aria-hidden="true" />
+          <div className="home-hero-feature home-hero-slideshow motion-enter-up" role="region" aria-roledescription="carousel" aria-label="Kamba discovery stories">
             <div className="home-feature-label"><Sparkles aria-hidden="true" /> Kamba discovery</div>
-            <div className="home-feature-stack">
-              <div className="home-feature-card home-feature-card--main">
-                <span className="home-feature-kicker">SHOP YOUR AREA</span>
-                <strong>Good finds are closer than you think.</strong>
-                <span className="home-feature-arrow" aria-hidden="true"><ArrowRight /></span>
-              </div>
-              <div className="home-feature-card home-feature-card--small home-feature-card--gold">
-                <span className="home-feature-kicker">PICKUP</span>
-                <strong>Collect when it works for you.</strong>
-              </div>
-              <div className="home-feature-card home-feature-card--small home-feature-card--green">
-                <span className="home-feature-kicker">SERVICES</span>
-                <strong>Find people who can help.</strong>
+            <div className="home-slideshow-stage" aria-live="polite">
+              {heroSlides.map((slide, index) => (
+                <div key={slide.src} className={`home-slide ${index === activeSlide ? 'is-active' : ''}`} aria-hidden={index !== activeSlide}>
+                  <img src={slide.src} alt={slide.alt} />
+                  <div className="home-slide-overlay" />
+                  <div className="home-slide-copy">
+                    <span className="home-feature-kicker">{slide.kicker}</span>
+                    <strong>{slide.title}</strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="home-slideshow-bottom">
+              <div className="home-feature-note"><span>{String(activeSlide + 1).padStart(2, '0')}</span><span>Local commerce, with a human feel.</span></div>
+              <div className="home-slideshow-controls" aria-label="Slideshow controls">
+                <button type="button" aria-label="Previous slide" onClick={() => setActiveSlide((activeSlide - 1 + heroSlides.length) % heroSlides.length)}><ArrowLeft aria-hidden="true" /></button>
+                <button type="button" aria-label={slideshowPaused ? 'Play slideshow' : 'Pause slideshow'} onClick={() => setSlideshowPaused((paused) => !paused)}>{slideshowPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}</button>
+                <button type="button" aria-label="Next slide" onClick={() => setActiveSlide((activeSlide + 1) % heroSlides.length)}><ArrowRight aria-hidden="true" /></button>
               </div>
             </div>
-            <div className="home-feature-note"><span>01</span><span>Local commerce, with a human feel.</span></div>
+            <div className="home-slideshow-dots" role="tablist" aria-label="Choose discovery story">
+              {heroSlides.map((slide, index) => (
+                <button key={slide.src} type="button" role="tab" aria-selected={index === activeSlide} aria-label={`Show story ${index + 1}`} className={index === activeSlide ? 'is-active' : ''} onClick={() => setActiveSlide(index)} />
+              ))}
+            </div>
           </div>
         </div>
       </section>
