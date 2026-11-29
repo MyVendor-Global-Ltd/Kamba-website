@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import StoreDetailClientPage from './client-page'
 import { getSeoStore, getSeoStoreProducts } from '@/lib/seo-data'
 import type { Product } from '@/types/commerce'
@@ -24,7 +25,7 @@ type StoreSeo = {
   } | null
 }
 
-type PageProps = { params: Promise<{ slug: string }> }
+type PageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ product?: string }> }
 
 function storeUrl(slug: string, businessSlug?: string | null) {
   return `https://www.kamba.ng/store/${encodeURIComponent(businessSlug || slug)}`
@@ -73,9 +74,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-export default async function StoreDetailPage({ params }: PageProps) {
-  const { slug } = await params
-  const [store, products] = await Promise.all([loadStore(slug), loadProducts(slug)])
+export default async function StoreDetailPage({ params, searchParams }: PageProps) {
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const store = await loadStore(slug)
+  if (store?.business_profiles?.business_slug) {
+    const suffix = query.product ? '?product=' + encodeURIComponent(query.product) : ''
+    redirect('/store/' + encodeURIComponent(store.business_profiles.business_slug) + suffix)
+  }
+  const products = await loadProducts(slug)
   const name = store?.store_name || store?.name || 'Independent store'
   const publicLocation = store?.business_profiles?.location_visibility === 'public'
     ? store.business_profiles.location_text || store.location_text
