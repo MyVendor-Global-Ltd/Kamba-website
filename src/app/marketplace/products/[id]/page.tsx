@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import ProductDetailClientPage from './client-page'
-import { getSeoProduct } from '@/lib/seo-data'
+import { getSeoProduct, getSeoStore } from '@/lib/seo-data'
 import type { Product } from '@/types/commerce'
 
 type ProductSeo = Product & {
@@ -12,7 +13,7 @@ type ProductSeo = Product & {
   review_count?: number
 }
 
-type PageProps = { params: Promise<{ id: string }> }
+type PageProps = { params: Promise<{ id: string; slug?: string }> }
 
 function productUrl(product: ProductSeo) {
   return (product.business_slug || product.store_slug)
@@ -32,7 +33,12 @@ async function loadProduct(id: string): Promise<ProductSeo | null> {
   const value = await getSeoProduct(id)
   if (!value || typeof value !== 'object' || !('id' in value)) return null
   const product = value as ProductSeo
-  return { ...product, is_active: product.is_active ?? true, image_url: product.image_url || product.images?.[0] }
+  let businessSlug = product.business_slug
+  if (!businessSlug && product.store_slug) {
+    const store = await getSeoStore(product.store_slug) as { business_profiles?: { business_slug?: string } | null } | null
+    businessSlug = store?.business_profiles?.business_slug
+  }
+  return { ...product, business_slug: businessSlug, is_active: product.is_active ?? true, image_url: product.image_url || product.images?.[0] }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -58,8 +64,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ProductDetailPage({ params }: PageProps) {
-  const { id } = await params
+  const { id, slug } = await params
   const product = await loadProduct(id)
+  if (!slug && product?.business_slug) redirect(`/store/${encodeURIComponent(product.business_slug)}/product/${encodeURIComponent(product.id)}`)
   const inStock = Boolean(product && product.is_active !== false && (product.in_stock ?? product.stock_quantity > 0))
   const price = product ? (product.price / 100).toFixed(2) : undefined
   const schema = product ? {
