@@ -140,7 +140,7 @@ function AssignmentCard({
             <h3 className="font-semibold text-text-primary">Delivery {assignment.delivery_id.slice(0, 8).toUpperCase()}</h3>
             <p className="mt-1 text-xs text-text-secondary">Offer: {formatOrderStatus(assignment.assignment_status)} · Job: {formatOrderStatus(assignment.delivery_status)}</p>
           </div>
-          <p className="font-display text-lg font-bold text-primary">{formatKobo(assignment.provider_payout_kobo || 0, assignment.currency || 'NGN')}</p>
+          <p className="font-display text-lg font-bold text-primary">{formatKobo(assignment.provider_payout_kobo || 0)}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -462,7 +462,7 @@ export default function DeliveryProviderPage() {
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-text-primary">Recent earnings</h2>
-            {earnings.length ? earnings.slice(0, 10).map((earning) => <div key={earning.id || earning.delivery_id} className="flex items-center justify-between gap-3 border-b border-border py-3"><div><p className="text-sm font-medium text-text-primary">Delivery {earning.delivery_id.slice(0, 8).toUpperCase()}</p><p className="mt-1 flex items-center gap-1 text-xs text-text-tertiary"><Clock className="h-3 w-3" /> {earning.status || 'pending'} {earning.created_at ? `· ${formatDateTime(earning.created_at)}` : ''}</p></div><p className="font-semibold text-text-primary">{formatKobo(earning.amount, earning.currency || 'NGN')}</p></div>) : <p className="text-sm text-text-secondary">Delivery earnings will appear here when available.</p>}
+            {earnings.length ? earnings.slice(0, 10).map((earning) => <div key={earning.id || earning.delivery_id} className="flex items-center justify-between gap-3 border-b border-border py-3"><div><p className="text-sm font-medium text-text-primary">Delivery {earning.delivery_id.slice(0, 8).toUpperCase()}</p><p className="mt-1 flex items-center gap-1 text-xs text-text-tertiary"><Clock className="h-3 w-3" /> {earning.status || 'pending'} {earning.created_at ? `· ${formatDateTime(earning.created_at)}` : ''}</p></div><p className="font-semibold text-text-primary">{formatKobo(earning.amount)}</p></div>) : <p className="text-sm text-text-secondary">Delivery earnings will appear here when available.</p>}
           </section>
         </>
       )}
