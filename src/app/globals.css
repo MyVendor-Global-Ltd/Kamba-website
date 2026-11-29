@@ -965,3 +965,25 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
 .dark .kvist-storefront .kvist-catalogue-feature-image { background:var(--surface-elevated); }
 
 .home-editorial-aside-image:before { background:linear-gradient(0deg,#17251caa,transparent 62%); mix-blend-mode:normal; opacity:.42; }
+
+.home-editorial-aside-image { background-size:cover; background-position:center; }
+
+/* Tokenize remaining utility-based pages in dark mode without changing their layouts. */
+.dark .app-main .bg-white,.dark .app-main .bg-gray-50,.dark .app-main .bg-gray-100,.dark .app-main .bg-slate-50,.dark .app-main .bg-slate-100,.dark .app-main .bg-stone-50,.dark .app-main .bg-neutral-50 {
+  background-color:var(--surface)!important;
+}
+.dark .app-main .text-black,.dark .app-main .text-gray-900,.dark .app-main .text-gray-800,.dark .app-main .text-slate-900,.dark .app-main .text-slate-800,.dark .app-main .text-neutral-900 {
+  color:var(--text-primary)!important;
+}
+.dark .app-main .text-gray-700,.dark .app-main .text-gray-600,.dark .app-main .text-slate-700,.dark .app-main .text-slate-600,.dark .app-main .text-neutral-700 {
+  color:var(--text-secondary)!important;
+}
+.dark .app-main .border-gray-100,.dark .app-main .border-gray-200,.dark .app-main .border-gray-300,.dark .app-main .border-slate-100,.dark .app-main .border-slate-200,.dark .app-main .border-neutral-200 {
+  border-color:var(--border)!important;
+}
+.dark .app-main input:not([type=checkbox]):not([type=radio]),.dark .app-main select,.dark .app-main textarea {
+  border-color:var(--border)!important;
+  background-color:var(--surface)!important;
+  color:var(--text-primary)!important;
+}
+.dark .app-main input::placeholder,.dark .app-main textarea::placeholder { color:var(--text-tertiary)!important; }
