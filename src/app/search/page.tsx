@@ -18,7 +18,7 @@ import { Search, X, Store, Briefcase, ChevronLeft, ChevronRight, Loader2, MapPin
 import { useLocation } from '@/hooks/useLocation'
 import { ProductSearchShowcase } from '@/components/marketplace/product-search-showcase'
 
-type SearchStore = StoreProfile & { has_matching_products?: boolean; matching_products: Product[]; distance_km?: number }
+type SearchStore = StoreProfile & { has_matching_products?: boolean; matching_products: Product[]; distance_km?: number; business_profiles?: { business_slug?: string | null } | null }
 type SearchService = ServiceProfile & { distance_km?: number }
 
 interface SearchResult {
@@ -453,11 +453,12 @@ function SearchPageContent() {
 }
 
 // Product matches are previews inside vendor cards; they never link directly to checkout.
-function StoreSearchCard({ store }: { store: SearchStore }) {
+function StoreSearchCard({ store, query }: { store: SearchStore; query: string }) {
   const imageUrl = store.logo_url || '/placeholder-store.jpg'
+  const storefrontHref = `/store/${encodeURIComponent(store.business_profiles?.business_slug || store.slug)}${query.trim() ? `?product=${encodeURIComponent(query.trim())}` : ''}`
   return (
     <Card variant="elevated" className="h-full group">
-      <Link href={`/store/${store.slug}`} className="block">
+      <Link href={storefrontHref} className="block">
         <div className="relative aspect-[16/9] overflow-hidden rounded-t-xl bg-ink-raised/30">
           <img src={imageUrl} alt={store.name} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" loading="lazy" />
           {store.verification_status !== 'pending' && (
@@ -477,7 +478,7 @@ function StoreSearchCard({ store }: { store: SearchStore }) {
         {store.matching_products.length > 0 ? (
           <div className="grid grid-cols-2 gap-3">
             {store.matching_products.slice(0, 4).map((product) => (
-              <Link key={product.id} href={`/marketplace/products/${product.id}`} className="min-w-0 rounded-lg border border-border/60 p-2 hover:border-coral/50 transition-colors" aria-label={`Explore ${store.name} and view ${product.name}`}>
+              <Link key={product.id} href={`/store/${encodeURIComponent(store.business_profiles?.business_slug || store.slug)}?product=${encodeURIComponent(product.id)}`} className="min-w-0 rounded-lg border border-border/60 p-2 hover:border-coral/50 transition-colors" aria-label={`Explore ${store.name} and view ${product.name}`}>
                 <div className="aspect-square rounded-md overflow-hidden bg-ink-raised/30 mb-2">
                   <img src={product.images?.[0] || product.image_url || '/placeholder-product.jpg'} alt={product.name} className="w-full h-full object-cover" loading="lazy" />
                 </div>
