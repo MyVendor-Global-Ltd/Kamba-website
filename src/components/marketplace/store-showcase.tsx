@@ -154,7 +154,7 @@ export function StoreShowcase() {
                 key={card.id + '-' + index}
                 href={card.href}
                 className="editorial-cylinder-card"
-                style={{ '--cylinder-index': index } as React.CSSProperties}
+                style={{ '--cylinder-rotation': index * angle + 'deg' } as React.CSSProperties}
                 aria-label={card.title}
               >
                 <img src={card.image} alt="" loading="lazy" />
