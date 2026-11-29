@@ -108,7 +108,6 @@ function BusinessLocationMap({ lat, lng, zoom = 15, onChange }: { lat: number; l
   onChangeRef.current = onChange
   useEffect(() => {
     let active = true
-    setMapError('')
     void loadLeaflet().then(() => {
       if (!active || !elementRef.current || !window.L) return
       const L = window.L
