@@ -5,7 +5,7 @@
 - Branch: `redesign/kamba-complete-ui`
 - Website baseline: `ace3c40` — `Keep Stitch storefront reference mobile-only (#87)`
 - Backend contract baseline: `6abe948` — merged `independent-store-fulfilment-refunds`
-- Latest pushed commit: not pushed yet; repository audit checkpoint is being prepared
+- Latest pushed commit before this verification checkpoint: `8d632ee` — `feat: redesign public Kamba marketplace entry`
 - Scope: website repository only. Backend checkout at `/home/ubuntu/Kamba-backend` is read-only reference material.
 
 ## Completed
@@ -30,21 +30,22 @@
 - Added responsive hero, quick-discovery cards, motion-safe hover states and Kamba-token styling without adding new dependencies or changing API calls.
 - Preserved the existing authenticated redirect to `/marketplace`; public content now renders during auth hydration instead of returning a blank page.
 - Preserved the existing footer, legal routes, guest browsing and route architecture.
+- Fixed a pre-existing invalid arbitrary-value class selector in the global stylesheet by expressing the same dark-mode matching through valid class-attribute selectors. This was required for the Next.js 16/Turbopack development preview to compile; the original selector is also present on `main`.
+- Added an explicit `q` field name, `/search` form action, and form-data fallback so homepage search preserves the existing `/search?q=...` route under native and scripted submission.
 
 ## Remaining checkpoints
 
 1. Design system and shared components.
 2. Homepage and navigation refinement.
 3. Categories and storefronts.
-4. Categories and storefronts.
-5. Product details and interactions.
-6. Cart and checkout.
-7. Order confirmation and tracking.
-8. Delivery, pickup, returns and refunds.
-9. Authentication and account pages.
-10. Vendor onboarding.
-11. Vendor dashboard.
-12. Responsive refinement, accessibility and browser journey testing.
+4. Product details and interactions.
+5. Cart and checkout.
+6. Order confirmation and tracking.
+7. Delivery, pickup, returns and refunds.
+8. Authentication and account pages.
+9. Vendor onboarding.
+10. Vendor dashboard.
+11. Responsive refinement, accessibility and browser journey testing.
 
 ## Files changed in this checkpoint
 
@@ -69,7 +70,12 @@
 - Website and backend main commit verification.
 - Static route/component/API/style inventory.
 - Backend contract documentation review.
-- Reference browser interaction research completed; local preview verification was attempted in mock mode, while TypeScript and production build checks pass.
+- Reference browser interaction research completed.
+- Mock-mode local preview recovered from HTTP 500 to HTTP 200 after the stylesheet parser fix.
+- `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass. The production build still emits the existing prerender interruption diagnostic for `/api/vendor/analytics` before completing successfully.
+- Managed-browser desktop visual inspection completed: editorial hero, responsive-looking discovery layout, footer/legal content, route targets, no horizontal overflow at the available 1280px viewport, and a `:focus-visible` rule were observed. Reduced-motion CSS support is present; the browser preference was not enabled for this run.
+- Public route smoke checks returned HTTP 200 for `/`, `/search?q=handmade%20bags`, products, stores, services, vendor onboarding, Terms, Privacy and FAQ.
+- The managed browser did not provide a reliable viewport-resize control in this environment, and its click/hydration bridge did not expose a verifiable menu state transition; mobile screenshot and menu open/close remain explicit follow-up checks rather than claimed passes.
 
 ## Next recommended task
 

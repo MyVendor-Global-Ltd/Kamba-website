@@ -38,9 +38,12 @@ export default function Home() {
               role="search"
               aria-label="Search Kamba"
               className="home-search"
+              action="/search"
+              method="get"
               onSubmit={(event) => {
                 event.preventDefault()
-                const query = searchTerm.trim()
+                const submittedQuery = new FormData(event.currentTarget).get('q')
+                const query = (typeof submittedQuery === 'string' ? submittedQuery : searchTerm).trim()
                 if (query) router.push('/search?q=' + encodeURIComponent(query))
               }}
             >
@@ -48,6 +51,7 @@ export default function Home() {
               <Search aria-hidden="true" />
               <input
                 id="home-search"
+                name="q"
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Search products, stores and services"
