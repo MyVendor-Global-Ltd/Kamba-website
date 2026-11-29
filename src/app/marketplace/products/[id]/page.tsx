@@ -17,7 +17,7 @@ type PageProps = { params: Promise<{ id: string; slug?: string }> }
 
 function productUrl(product: ProductSeo) {
   return (product.business_slug || product.store_slug)
-    ? `https://www.kamba.ng/store/${encodeURIComponent(product.business_slug || product.store_slug || '')}/product/${encodeURIComponent(product.id)}`
+    ? `https://www.kamba.ng/store/${encodeURIComponent(product.business_slug || product.store_slug || '')}?product=${encodeURIComponent(product.id)}`
     : `https://www.kamba.ng/marketplace/products/${encodeURIComponent(product.id)}`
 }
 
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProductDetailPage({ params }: PageProps) {
   const { id, slug } = await params
   const product = await loadProduct(id)
-  if (!slug && product?.business_slug) redirect(`/store/${encodeURIComponent(product.business_slug)}/product/${encodeURIComponent(product.id)}`)
+  if (!slug && product?.business_slug) redirect(`/store/${encodeURIComponent(product.business_slug)}?product=${encodeURIComponent(product.id)}`)
   const inStock = Boolean(product && product.is_active !== false && (product.in_stock ?? product.stock_quantity > 0))
   const price = product ? (product.price / 100).toFixed(2) : undefined
   const schema = product ? {
