@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { apiJson } from '@/lib/api'
 import { ServiceProfile } from '@/types/vendor'
 import { useToast } from '@/components/ui/toast'
-import { Calendar, Star, MapPin, Phone, Mail, Shield, CheckCircle, ChevronLeft, ChevronRight, MessageSquare, User, Briefcase } from 'lucide-react'
+import { ArrowUpRight, Calendar, Star, MapPin, Phone, Mail, Shield, CheckCircle, ChevronLeft, ChevronRight, MessageSquare, User, Briefcase } from 'lucide-react'
 
 export default function ServiceDetailPage({ initialService }: { initialService?: ServiceProfile | null }) {
   const params = useParams()
@@ -136,9 +136,9 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 lg:py-12 space-y-8">
-      <header className="grid gap-7 animate-fade-in lg:grid-cols-[1.05fr_.95fr] lg:items-stretch lg:gap-10">
-        <div className="relative min-h-[320px] overflow-hidden rounded-[1.75rem] border border-border bg-secondary sm:min-h-[420px]">
+    <div className="kvist-service-page container mx-auto px-4 py-8 lg:py-12 space-y-8">
+      <header className="kvist-service-hero grid gap-7 animate-fade-in lg:grid-cols-2 lg:items-stretch lg:gap-10">
+        <div className="kvist-service-image relative min-h-[320px] overflow-hidden border border-border bg-secondary sm:min-h-[420px]">
           {service.service_images?.[0] ? <img src={service.service_images[0]} alt={`${service.business_profiles?.business_name || service.name} service portfolio`} className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 grid place-items-center text-primary/30"><Briefcase className="h-20 w-20" /></div>}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
@@ -146,7 +146,7 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
             <p className="mt-2 max-w-md font-display text-2xl font-semibold leading-tight sm:text-3xl">{service.business_profiles?.tagline || 'Local skill. Real work.'}</p>
           </div>
         </div>
-        <div className="flex flex-col justify-center py-1 lg:py-5">
+        <div className="kvist-service-copy flex flex-col justify-center py-1 lg:py-5">
           <Link href="/marketplace/services" className="mb-7 inline-flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-text-tertiary transition-colors hover:text-primary"><ChevronLeft className="h-4 w-4" /> All services</Link>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">{service.category || 'Local service provider'}</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-[1.04] tracking-tight text-text-primary sm:text-5xl">{service.name}</h1>
@@ -175,11 +175,11 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
 
       {/* Main Content */}
       <section className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="kvist-service-content grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - Service Info */}
           <div className="lg:col-span-2 space-y-6">
             {/* Tabs */}
-            <div className="flex border-b border-ink-raised/30">
+            <div className="flex border-b border-border">
               {[
                 { id: 'details', label: 'Details', icon: Briefcase },
                 { id: 'booking', label: 'Book Service', icon: Calendar },
@@ -190,7 +190,7 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
                   onClick={() => setActiveTab(tab.id as typeof activeTab)}
                   className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-all duration-200 border-b-2 -mb-px ${
                     activeTab === tab.id
-                      ? 'text-coral border-coral'
+                      ? 'text-primary border-primary'
                       : 'text-text-tertiary hover:text-text-secondary border-transparent'
                   }`}
                 >
@@ -209,7 +209,7 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
                       <h3 className="text-lg font-semibold text-text-primary">Service Information</h3>
                       {service.category && (
                         <div className="flex items-center gap-3 p-3 bg-ink-raised/30 rounded-xl">
-                          <Briefcase className="w-5 h-5 text-coral" />
+                          <Briefcase className="w-5 h-5 text-primary" />
                           <div>
                             <p className="text-xs text-text-tertiary">Category</p>
                             <p className="font-medium text-text-primary">{service.category}</p>
@@ -418,7 +418,7 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
           </div>
 
           {/* Right Column - Quick Actions */}
-          <div className="space-y-6">
+          <div className="kvist-service-actions space-y-6">
             <Card variant="elevated">
               <CardHeader>
                 <CardTitle className="text-text-primary">Quick Actions</CardTitle>
@@ -472,8 +472,8 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-full bg-coral/20 flex items-center justify-center">
-                    <User className="w-7 h-7 text-coral" />
+                  <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+                    <User className="w-7 h-7 text-primary" />
                   </div>
                   <div>
                     <p className="font-semibold text-text-primary">{service.name}</p>
@@ -499,6 +499,19 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
               </CardContent>
             </Card>
           </div>
+        </div>
+      </section>
+
+      <section className="kvist-service-discovery">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">KEEP EXPLORING</p>
+          <h2 className="mt-3 font-display text-4xl font-semibold leading-[.98] tracking-[-.06em] text-text-primary sm:text-5xl">Good work is<br/><em className="font-normal text-text-tertiary">closer than you think.</em></h2>
+          <p className="mt-4 max-w-md text-sm leading-7 text-text-secondary">Discover more people offering useful services around your campus and community.</p>
+        </div>
+        <div className="kvist-service-discovery-links">
+          {service.category && <Link href={'/marketplace/services?category=' + encodeURIComponent(service.category)}>{service.category}<ArrowUpRight className="h-4 w-4"/></Link>}
+          <Link href="/marketplace/services">Explore all services <ArrowUpRight className="h-4 w-4"/></Link>
+          <Link href="/marketplace/stores">Explore local stores <ArrowUpRight className="h-4 w-4"/></Link>
         </div>
       </section>
     </div>

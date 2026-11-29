@@ -1,124 +1,101 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { formatDistance } from '@/lib/haversine'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowUpRight, MapPin, Search, SlidersHorizontal, Store as StoreIcon } from 'lucide-react'
 import { apiJson } from '@/lib/api'
+import { useLocation } from '@/hooks/useLocation'
 import type { Store } from '@/types/vendor'
-import { StoreCardSkeleton } from '@/components/ui/skeleton'
+import { formatDistance } from '@/lib/haversine'
 
-type MarketplaceStore = Store & { business_profiles?: { business_slug?: string | null } | null }
+type MarketplaceStore = Store & {
+  store_name?: string
+  store_image_url?: string | null
+  location_text?: string
+  business_profiles?: { business_slug?: string | null } | null
+  vendor_profiles?: { is_verified?: boolean; verification_tier?: string }
+}
 
 export default function StoresPage() {
   const [stores, setStores] = useState<MarketplaceStore[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [category, setCategory] = useState('All')
+  const [query, setQuery] = useState('')
+  const [nearbyOnly, setNearbyOnly] = useState(false)
+  const { coords, getLocation, loading: locating, error: locationError } = useLocation()
 
   useEffect(() => {
-    apiJson<{ stores: Array<MarketplaceStore & { store_name?: string; location_text?: string; vendor_profiles?: { is_verified?: boolean; verification_tier?: string } }> }>('/vendors/stores')
-      .then((data) => {
-        setStores((data.stores || []).map((store) => {
-          const tier = store.vendor_profiles?.verification_tier
-          const verificationStatus: Store['verification_status'] = store.verification_status || (store.vendor_profiles?.is_verified ? (tier === 'business' ? 'business' : tier === 'nin' ? 'nin' : 'basic') : 'pending')
-          return { ...store, name: store.name || store.store_name || 'Local store', city: store.city || store.location_text, vendor_id: store.vendor_id || '', is_active: store.is_active ?? true, created_at: store.created_at || '', updated_at: store.updated_at || '', verification_status: verificationStatus }
-        }))
-        setLoading(false)
-      })
-      .catch((err) => {
-        setError(err.message || 'Failed to load stores')
-        setLoading(false)
-      })
+    const initial = new URLSearchParams(window.location.search).get('category')
+    if (initial) setCategory(initial)
   }, [])
 
-  if (loading) {
-    return (
-      <div className="container mx-auto px-4 py-8 lg:py-12 space-y-8 animate-fade-in">
-        <div className="space-y-4">
-          <div className="h-10 w-1/3 bg-ink-raised/50 rounded-lg animate-pulse" />
-          <div className="h-6 w-1/2 bg-ink-raised/50 rounded-lg animate-pulse" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(9)].map((_, i) => (
-            <StoreCardSkeleton key={i} />
-          ))}
-        </div>
-      </div>
-    )
+  const loadStores = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const data = await apiJson<{ stores: MarketplaceStore[] }>('/vendors/stores', {
+        params: {
+          page: 1,
+          limit: 100,
+          lat: coords?.lat,
+          lng: coords?.lng,
+          radius: coords ? 25 : undefined,
+        },
+      })
+      setStores(data.stores || [])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load stores.')
+    } finally {
+      setLoading(false)
+    }
+  }, [coords])
+
+  useEffect(() => { void loadStores() }, [loadStores])
+
+  const categories = useMemo(() => ['All', ...Array.from(new Set(stores.map((store) => store.category).filter(Boolean) as string[])).sort()], [stores])
+  const visibleStores = useMemo(() => {
+    const term = query.trim().toLowerCase()
+    return stores.filter((store) => {
+      const storeCategory = (store.category || '').toLowerCase()
+      const matchesCategory = category === 'All' || storeCategory === category.toLowerCase()
+      const matchesQuery = !term || [store.name, store.store_name, store.description, store.category, store.city, store.state].some((value) => value?.toLowerCase().includes(term))
+      const matchesNearby = !nearbyOnly || !coords || typeof store.distance_km === 'number'
+      return matchesCategory && matchesQuery && matchesNearby
+    }).sort((a, b) => nearbyOnly ? (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity) : 0)
+  }, [stores, category, query, nearbyOnly])
+
+  const activateNearby = () => {
+    setNearbyOnly(true)
+    if (!coords) getLocation()
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 lg:py-12 space-y-8">
-      <header className="animate-fade-in">
-        <h1 className="text-3xl lg:text-4xl font-bold font-display text-text-primary">Stores</h1>
-        <p className="text-text-secondary mt-2">Browse local shops near you</p>
-      </header>
+    <div className="store-directory">
+      <div className="container">
+        <header className="store-directory-hero">
+          <div><p className="editorial-eyebrow">THE KAMBA DIRECTORY</p><h1>Find a store<br /><em>that feels close.</em></h1><p>Browse independent shops by what you love, or see what is around your corner.</p></div>
+          <div className="store-directory-hero-note"><StoreIcon size={25} /><span>LOCAL BUSINESSES</span><strong>{stores.length.toLocaleString()} stores to explore</strong></div>
+        </header>
 
-      {error && (
-        <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm animate-slide-up">
-          {error}
+        <div className="store-directory-controls">
+          <label className="store-directory-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search store names, categories or places" /></label>
+          <button type="button" className={nearbyOnly ? 'is-active' : ''} onClick={activateNearby} disabled={locating}><MapPin size={16} />{locating ? 'Finding you…' : 'Closest to me'}</button>
         </div>
-      )}
+        {locationError && nearbyOnly && <p className="store-directory-note" role="status">Location access is needed to sort stores by distance. You can still browse all stores by category.</p>}
+        <nav className="store-directory-categories" aria-label="Filter stores by category"><SlidersHorizontal size={15} />{categories.map((item) => <button key={item} type="button" onClick={() => setCategory(item)} className={category === item ? 'is-active' : ''}>{item}</button>)}</nav>
+        <div className="store-directory-results-head"><div><p className="editorial-eyebrow">BROWSE THE COLLECTION</p><h2>{category === 'All' ? 'Independent stores.' : category + ' stores.'}</h2></div><span>{visibleStores.length} {visibleStores.length === 1 ? 'store' : 'stores'}</span></div>
 
-      <div className="marketplace-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" style={{ animationDelay: '100ms' }}>
-        {stores.map((store) => (
-          <Card data-scroll-reveal key={store.id} variant="elevated" className="h-full group">
-            <CardHeader className="pb-2">
-              <div className="flex items-start justify-between gap-2">
-                <CardTitle className="text-text-primary group-hover:text-coral transition-colors">{store.name}</CardTitle>
-                {store.distance_km !== undefined && (
-                  <Badge variant="outline" size="sm">
-                    {formatDistance(store.distance_km)}
-                  </Badge>
-                )}
-              </div>
-              {store.verification_status !== 'pending' && (
-                <Badge variant="verification" size="sm" className="mt-2">
-                  {store.verification_status === 'business' ? 'Business Verified' : 
-                   store.verification_status === 'nin' ? 'NIN Verified' : 'Basic Verified'}
-                </Badge>
-              )}
-            </CardHeader>
-            <CardContent className="pb-2">
-              {store.description && (
-                <p className="text-sm text-text-tertiary line-clamp-3 mb-4">{store.description}</p>
-              )}
-              {(store.city || store.state) && (
-                <div className="flex items-center gap-2 text-xs text-text-tertiary">
-                  <svg className="w-3.5 h-3.5 text-coral/50" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  <span>{[store.city, store.state].filter(Boolean).join(', ')}</span>
-                </div>
-              )}
-            </CardContent>
-            <CardFooter className="pt-0">
-              <Link href={store.business_profiles?.business_slug ? `/store/${encodeURIComponent(store.business_profiles.business_slug)}` : `/marketplace/stores/${encodeURIComponent(store.slug)}`}>
-                <Button variant="outline" className="w-full group-hover:border-coral group-hover:text-coral transition-colors">
-                  View store
-                  <svg className="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </Button>
-              </Link>
-            </CardFooter>
-          </Card>
-        ))}
-
-        {stores.length === 0 && (
-          <div className="col-span-full text-center py-16">
-            <div className="w-16 h-16 rounded-full bg-ink-raised/50 flex items-center justify-center mx-auto mb-4 text-text-tertiary">
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-semibold text-text-primary mb-2">No stores found</h3>
-            <p className="text-text-tertiary">Check back soon for new vendors in your area.</p>
-          </div>
-        )}
+        {error && <div className="store-directory-error" role="alert">{error}</div>}
+        {loading ? <div className="store-directory-grid">{[...Array(6)].map((_, index) => <div className="store-directory-skeleton" key={index} />)}</div> :
+          visibleStores.length > 0 ? <div className="store-directory-grid">{visibleStores.map((store, index) => {
+            const href = '/store/' + encodeURIComponent(store.business_profiles?.business_slug || store.slug)
+            const image = store.store_image_url || store.logo_url
+            return <Link key={store.id} href={href} className={'store-directory-card store-directory-card--' + (index % 3)}>
+              <div className="store-directory-image">{image ? <img src={image} alt={store.store_name || store.name} loading="lazy" /> : <div><StoreIcon size={32} /></div>}<span>{store.category || 'LOCAL STORE'}</span></div>
+              <div className="store-directory-card-meta"><div><h3>{store.store_name || store.name}</h3><p>{[store.city || store.location_text, store.state].filter(Boolean).join(', ') || 'On Kamba'}</p>{typeof store.distance_km === 'number' && <small><MapPin size={12} />{formatDistance(store.distance_km)} away</small>}</div><ArrowUpRight size={18} /></div>
+            </Link>
+          })}</div> : <div className="store-directory-empty"><StoreIcon size={28} /><h3>No stores match this view yet.</h3><p>Try another category or clear your search.</p><button type="button" onClick={() => { setCategory('All'); setQuery(''); setNearbyOnly(false) }}>Show all stores</button></div>}
       </div>
     </div>
   )

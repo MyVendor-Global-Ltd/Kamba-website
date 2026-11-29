@@ -59,7 +59,33 @@ async function detectSupportedImageMimeType(file: File): Promise<string> {
 
 const MAX_BRAND_IMAGE_SIZE = 10 * 1024 * 1024
 
-type LeafletMap = { setView: (center: [number, number], zoom?: number) => LeafletMap; remove: () => void; invalidateSize: () => void }
+async function resizeBrandImage(file: File): Promise<File> {
+  if (typeof createImageBitmap === 'undefined') return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const maxDimension = 1920
+    const largestDimension = Math.max(bitmap.width, bitmap.height)
+    if (largestDimension <= maxDimension) { bitmap.close(); return file }
+    const scale = maxDimension / largestDimension
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) { bitmap.close(); return file }
+    context.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.88))
+    if (!blob || blob.type !== 'image/webp') return file
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'kamba-image'
+    return new File([blob], baseName + '.webp', { type: 'image/webp', lastModified: Date.now() })
+  } catch {
+    return file
+  }
+}
+
+type LeafletMap = { setView: (center: [number, number], zoom?: number) => LeafletMap; remove: () => void; invalidateSize: () => void; on: (event: string, callback: (event: { latlng: { lat: number; lng: number } }) => void) => LeafletMap }
 type LeafletMarker = { setLatLng: (position: [number, number]) => LeafletMarker; on: (event: string, callback: () => void) => LeafletMarker; addTo: (map: LeafletMap) => LeafletMarker; getLatLng: () => { lat: number; lng: number } }
 type LeafletApi = { map: (element: HTMLElement, options?: Record<string, unknown>) => LeafletMap; tileLayer: (url: string, options?: Record<string, unknown>) => { addTo: (map: LeafletMap) => void }; marker: (position: [number, number], options?: Record<string, unknown>) => LeafletMarker; divIcon: (options: Record<string, unknown>) => unknown }
 declare global { interface Window { L?: LeafletApi; __kambaLeafletLoading?: Promise<void> } }
@@ -73,11 +99,12 @@ function loadLeaflet(): Promise<void> {
   return window.__kambaLeafletLoading
 }
 
-function BusinessLocationMap({ lat, lng, onChange }: { lat: number; lng: number; onChange: (lat: number, lng: number) => void }) {
+function BusinessLocationMap({ lat, lng, zoom = 15, onChange }: { lat: number; lng: number; zoom?: number; onChange: (lat: number, lng: number) => void }) {
   const elementRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<LeafletMap | null>(null)
   const markerRef = useRef<LeafletMarker | null>(null)
   const onChangeRef = useRef(onChange)
+  const [mapError, setMapError] = useState('')
   onChangeRef.current = onChange
   useEffect(() => {
     let active = true
@@ -86,17 +113,18 @@ function BusinessLocationMap({ lat, lng, onChange }: { lat: number; lng: number;
       const L = window.L
       const position: [number, number] = [lat, lng]
       if (!mapRef.current) {
-        const map = L.map(elementRef.current, { scrollWheelZoom: false }).setView(position, 16)
+        const map = L.map(elementRef.current, { scrollWheelZoom: false }).setView(position, zoom)
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map)
         const marker = L.marker(position, { draggable: true, icon: L.divIcon({ className: 'kamba-map-pin', html: '<span style="display:block;width:22px;height:22px;background:#315b42;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px #0005"></span>', iconSize: [28, 34], iconAnchor: [14, 30] }) }).addTo(map)
         marker.on('dragend', () => { const point = marker.getLatLng(); onChangeRef.current(point.lat, point.lng) })
+        map.on('click', (event) => { marker.setLatLng([event.latlng.lat, event.latlng.lng]); onChangeRef.current(event.latlng.lat, event.latlng.lng) })
         mapRef.current = map; markerRef.current = marker; window.setTimeout(() => map.invalidateSize(), 100)
-      } else { markerRef.current?.setLatLng(position); mapRef.current.setView(position, 16); window.setTimeout(() => mapRef.current?.invalidateSize(), 100) }
-    }).catch(() => undefined)
+      } else { markerRef.current?.setLatLng(position); mapRef.current.setView(position, zoom); window.setTimeout(() => mapRef.current?.invalidateSize(), 100) }
+    }).catch(() => { if (active) setMapError('The interactive map could not load. You can still save the address and try again later.') })
     return () => { active = false }
-  }, [lat, lng])
+  }, [lat, lng, zoom])
   useEffect(() => () => { mapRef.current?.remove(); mapRef.current = null; markerRef.current = null }, [])
-  return <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface"><div ref={elementRef} className="h-64 w-full sm:h-72" aria-label="Map. Drag the pin to adjust your business location." /><p className="border-t border-border px-3 py-2 text-xs leading-5 text-text-secondary">Drag the pin to fine-tune the location. The adjusted coordinates will be saved with your business listing.</p></div>
+  return <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface"><div ref={elementRef} className="h-64 w-full sm:h-72" aria-label="Map. Drag the pin to adjust your business location." />{mapError && <p role="status" className="border-t border-border px-3 py-2 text-xs leading-5 text-text-secondary">{mapError}</p>}<p className="border-t border-border px-3 py-2 text-xs leading-5 text-text-secondary">Tap the map to place the pin, or drag it to fine-tune the location. The adjusted coordinates will be saved with your business listing.</p></div>
 }
 const BUSINESS_CATEGORIES = ["Electronics & Gadgets","Fashion & Clothing","Beauty & Personal Care","Food & Groceries","Home & Living","Health & Wellness","Books & Stationery","Sports & Fitness","Automotive","Home Services","Repairs & Maintenance","Professional Services","Education & Tutoring","Events & Photography","Repairs","Photography","Cleaning","Other"]
 
@@ -124,8 +152,6 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
   const [locationText, setLocationText] = useState('')
   const [locationLat, setLocationLat] = useState<number | null>(null)
   const [locationLng, setLocationLng] = useState<number | null>(null)
-  const [locationSuggestion, setLocationSuggestion] = useState<{ label: string; lat: number; lng: number } | null>(null)
-  const [suggestionLoading, setSuggestionLoading] = useState(false)
   const [serviceAreaText, setServiceAreaText] = useState('')
   const [onlineUrl, setOnlineUrl] = useState('')
   const [locationVisibility, setLocationVisibility] = useState<'private' | 'public'>('private')
@@ -178,39 +204,6 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
     }
   }, [endpoint, isService])
 
-  useEffect(() => {
-    const query = locationText.trim()
-    if (query.length < 8 || locationLat !== null || !['physical', 'hybrid'].includes(locationMode)) {
-      setLocationSuggestion(null)
-      setSuggestionLoading(false)
-      return
-    }
-    const controller = new AbortController()
-    const timeout = window.setTimeout(async () => {
-      setSuggestionLoading(true)
-      try {
-        const result = await apiJson<{ location?: { lat: number; lng: number } }>('/vendors/location/resolve', {
-          method: 'POST',
-          body: JSON.stringify({ location_text: query }),
-          signal: controller.signal,
-        })
-        if (Number.isFinite(result.location?.lat) && Number.isFinite(result.location?.lng)) {
-          setLocationSuggestion({ label: query, lat: result.location!.lat, lng: result.location!.lng })
-        } else {
-          setLocationSuggestion(null)
-        }
-      } catch {
-        if (!controller.signal.aborted) setLocationSuggestion(null)
-      } finally {
-        if (!controller.signal.aborted) setSuggestionLoading(false)
-      }
-    }, 1100)
-    return () => {
-      window.clearTimeout(timeout)
-      controller.abort()
-    }
-  }, [locationText, locationLat, locationMode])
-
   useEffect(() => { void Promise.resolve().then(loadListing) }, [loadListing])
 
   const resolveBusinessLocation = async () => {
@@ -234,7 +227,7 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
       setLocationLat(result.location.lat)
       setLocationLng(result.location.lng)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'This location could not be found. Add the city and state, then try again.')
+      setError(err instanceof Error ? err.message : 'This location could not be found. Add the city and state, or move the map pin manually.')
     }
   }
 
@@ -251,14 +244,16 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
       setError('You can add up to 10 slideshow images.')
       return
     }
-    const mimeType = await detectSupportedImageMimeType(file)
-    if (!mimeType) {
+    const originalMimeType = await detectSupportedImageMimeType(file)
+    if (!originalMimeType) {
       setError('This file is not a supported JPEG, PNG or WebP image. HEIC/HEIF and other formats must be converted first.')
       return
     }
+    const optimizedFile = await resizeBrandImage(file)
+    const mimeType = optimizedFile.type || originalMimeType
     if (pendingImage) URL.revokeObjectURL(pendingImage.previewUrl)
     setUploadFailed(false)
-    setPendingImage({ file, target, mimeType, previewUrl: URL.createObjectURL(file) })
+    setPendingImage({ file: optimizedFile, target, mimeType, previewUrl: URL.createObjectURL(optimizedFile) })
   }
 
   const discardPendingImage = () => {
@@ -520,11 +515,11 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
                 </select>
               </label>
               {(locationMode === 'physical' || locationMode === 'hybrid') && <div className="space-y-2">
-                <Input label="Business address or location" value={locationText} onChange={(event) => { setLocationText(event.target.value); setLocationLat(null); setLocationLng(null); setLocationSuggestion(null) }} required={locationMode === 'physical'} placeholder="Start typing a street, landmark or area…" autoComplete="street-address" />
-                {suggestionLoading && <p role="status" className="text-xs text-text-tertiary">Checking this place on the map…</p>}
-                {locationSuggestion && <button type="button" onClick={() => { setLocationLat(locationSuggestion.lat); setLocationLng(locationSuggestion.lng); setLocationSuggestion(null); setError(''); setSuccess('') }} className="flex w-full items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-left transition-colors hover:bg-primary/10"><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">⌖</span><span className="min-w-0"><strong className="block text-sm text-text-primary">Use this map match</strong><span className="mt-0.5 block truncate text-xs text-text-secondary">{locationSuggestion.label}</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-primary">Select to place the pin</span></span></button>}
+                <Input label="Business address or location" value={locationText} onChange={(event) => { setLocationText(event.target.value); setLocationLat(null); setLocationLng(null) }} required={locationMode === 'physical'} placeholder="Start typing a street, landmark or area…" autoComplete="street-address" />
                 <Button type="button" variant="outline" onClick={() => void resolveBusinessLocation()} disabled={locationText.trim().length < 3}>Find location on map</Button>
-                {locationLat !== null && locationLng !== null && <><p className="mt-1 text-xs text-success">Map position found. Drag the pin to fine-tune the exact point.</p><BusinessLocationMap lat={locationLat} lng={locationLng} onChange={(lat, lng) => { setLocationLat(lat); setLocationLng(lng); setError(""); setSuccess("") }} /></>}
+                <p className="mt-1 text-xs text-text-secondary">{locationLat !== null && locationLng !== null ? 'Map position found. Drag the pin to fine-tune the exact point.' : 'You can search for the address above or move the pin manually to set an approximate location.'}</p>
+                <BusinessLocationMap lat={locationLat ?? 9.082} lng={locationLng ?? 8.675} zoom={locationLat !== null && locationLng !== null ? 15 : 6} onChange={(lat, lng) => { setLocationLat(lat); setLocationLng(lng); setError(''); setSuccess('') }} />
+                <p className="text-[10px] text-text-tertiary">Map data © OpenStreetMap contributors</p>
               </div>}
               {(locationMode === 'service_area' || locationMode === 'mobile' || locationMode === 'hybrid') && <Input label="Service or delivery area" value={serviceAreaText} onChange={(event) => setServiceAreaText(event.target.value)} required={locationMode === 'service_area' || locationMode === 'mobile'} placeholder="Areas or neighbourhoods covered" />}
               {(locationMode === 'online' || locationMode === 'hybrid') && <Input label="Website or online storefront URL" type="url" value={onlineUrl} onChange={(event) => setOnlineUrl(event.target.value)} required={locationMode === 'online'} placeholder="https://…" />}

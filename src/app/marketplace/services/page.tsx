@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { isMockMode } from '@/lib/mock-api'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -65,6 +66,7 @@ function ServiceListingCard({ service }: { service: Service }) {
 }
 
 export default function ServicesPage() {
+  const searchParams = useSearchParams()
   const {
     services,
     loading,
@@ -77,7 +79,7 @@ export default function ServicesPage() {
     loadMore,
     hasMore,
     refresh,
-  } = useServiceSearch({ pageSize: 100 })
+  } = useServiceSearch({ pageSize: 100, initialFilters: { category: searchParams.get('category') || '' } })
 
   const categories = useMemo(() => Array.from(new Set([
     'Cleaning', 'Repairs', 'Plumbing', 'Electrical', 'Beauty', 'Tutoring', 'Delivery', 'Photography',
