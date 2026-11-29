@@ -61,6 +61,17 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 export default async function BusinessStorefront({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams])
+  const selectedProduct = query.product?.trim() || ''
+  const isProductId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selectedProduct)
+
+  // Product deep links must not depend on the storefront lookup succeeding.
+  // A stale/legacy store slug (or a temporary business-profile lookup failure)
+  // should never prevent a valid public product ID from rendering.
+  if (isProductId) {
+    const product = await getSeoProduct(selectedProduct) as Product | null
+    return <ProductDetailClientPage initialProduct={product} productId={selectedProduct} storefrontSlug={slug} />
+  }
+
   const data = await load(slug)
   if (!data) notFound()
   const { business, store, service, products } = data
@@ -68,9 +79,6 @@ export default async function BusinessStorefront({ params, searchParams }: Props
     const suffix = query.product ? `?product=${encodeURIComponent(query.product)}` : ''
     redirect(`/store/${encodeURIComponent(business.slug)}${suffix}`)
   }
-  const selectedProduct = query.product?.trim() || ''
-  const isProductId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selectedProduct)
-  if (isProductId) return <ProductDetailClientPage productId={selectedProduct} storefrontSlug={business.slug} />
   const queryTerms = selectedProduct.toLowerCase().split(/\s+/).filter(Boolean)
   const catalogueProducts = selectedProduct ? products.filter((product) => {
     const searchable = (product.name + ' ' + (product.description || '') + ' ' + (product.category || '')).toLowerCase()
