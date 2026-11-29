@@ -660,3 +660,37 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   .notification-dialog-enter { animation: none !important; }
 }
+
+
+/* Footer brand lockup: keep the tagline visually attached to the wordmark. */
+.kamba-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: clamp(4.5rem, 10vw, 8rem) auto clamp(2rem, 5vw, 3.25rem);
+}
+.kamba-footer-brand .kamba-footer-wordmark {
+  margin: 0;
+}
+.kamba-footer-tagline {
+  margin: .85rem 0 0;
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: clamp(.78rem, 1.5vw, 1rem);
+  font-weight: 650;
+  letter-spacing: .16em;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
+}
+@media (max-width: 640px) {
+  .kamba-footer-brand {
+    margin-top: 5.25rem;
+    margin-bottom: 3.25rem;
+  }
+  .kamba-footer-tagline {
+    margin-top: .7rem;
+    font-size: .72rem;
+    letter-spacing: .13em;
+  }
+}
