@@ -981,7 +981,7 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
 .dark .app-main .border-gray-100,.dark .app-main .border-gray-200,.dark .app-main .border-gray-300,.dark .app-main .border-slate-100,.dark .app-main .border-slate-200,.dark .app-main .border-neutral-200 {
   border-color:var(--border)!important;
 }
-.dark .app-main input:not([type=checkbox]):not([type=radio]),.dark .app-main select,.dark .app-main textarea {
+.dark .app-main input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),.dark .app-main select,.dark .app-main textarea {
   border-color:var(--border)!important;
   background-color:var(--surface)!important;
   color:var(--text-primary)!important;
