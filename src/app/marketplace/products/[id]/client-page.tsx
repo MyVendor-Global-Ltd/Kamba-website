@@ -21,10 +21,11 @@ type ProductResponse = Product & {
   review_count?: number
 }
 
-export default function ProductDetailPage({ initialProduct, productId }: { initialProduct?: Product | null; productId?: string }) {
+export default function ProductDetailPage({ initialProduct, productId, storefrontSlug }: { initialProduct?: Product | null; productId?: string; storefrontSlug?: string }) {
   const params = useParams()
   const id = productId || (params?.id as string) || ''
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null)
+  const storefrontHref = storefrontSlug ? `/store/${encodeURIComponent(storefrontSlug)}` : product?.store_slug ? `/store/${encodeURIComponent(product.store_slug)}` : '/marketplace/stores'
   const [loading, setLoading] = useState(!initialProduct)
   const [error, setError] = useState('')
   const [selectedImage, setSelectedImage] = useState(0)
@@ -175,7 +176,7 @@ export default function ProductDetailPage({ initialProduct, productId }: { initi
     <main className="min-h-screen overflow-hidden bg-[#F7F7F3] text-[#202820]">
       <div className="mx-auto max-w-[1600px] px-4 pt-5 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between border-b border-[#DCD9CE] pb-4">
-          <Link href="/marketplace/products" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.13em] text-[#56645A] transition hover:text-[#24543B]"><ArrowLeft className="h-4 w-4" /> Back to products</Link>
+          <Link href={storefrontSlug ? storefrontHref : "/marketplace/products"} className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.13em] text-[#56645A] transition hover:text-[#24543B]"><ArrowLeft className="h-4 w-4" /> {storefrontSlug ? "Back to store" : "Back to products"}</Link>
           <div className="flex items-center gap-2">
             <button type="button" onClick={handleShare} aria-label="Share product" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DCD9CE] text-[#24543B] transition hover:bg-[#E8F0E9]"><Share2 className="h-[17px] w-[17px]" /></button>
             <button type="button" onClick={handleToggleWishlist} aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={isSaved} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DCD9CE] text-[#24543B] transition hover:bg-[#E8F0E9]"><Heart className={'h-[17px] w-[17px] ' + (isSaved ? 'fill-current text-[#A94338]' : '')} /></button>
@@ -209,7 +210,7 @@ export default function ProductDetailPage({ initialProduct, productId }: { initi
           </div>
           <p className="mt-3 text-[11px] leading-5 text-[#7D897F]">Delivery options and applicable fees are confirmed at checkout before payment.</p>
           <div className="mt-6 grid grid-cols-2 gap-3 border-y border-[#E5E7DF] py-4"><div><p className="text-[9px] font-bold uppercase tracking-[.17em] text-[#7D897F]">Stock</p><p className="mt-1.5 text-sm font-semibold text-[#24543B]">{inStock ? product.stock_quantity + ' available' : 'Unavailable'}</p></div><div><p className="text-[9px] font-bold uppercase tracking-[.17em] text-[#7D897F]">Shopping with</p><p className="mt-1.5 text-sm font-semibold text-[#24543B]">Kamba marketplace</p></div></div>
-          {product.store_name && <div className="mt-7 flex items-center justify-between gap-4 border-y border-[#E5E7DF] bg-transparent py-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-lg font-semibold text-[#315B42]">{product.store_name.charAt(0).toUpperCase()}</div><div className="min-w-0"><p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#7D897F]">Sold by</p><p className="mt-1 truncate text-sm font-semibold text-[#1C2A21]">{product.store_name}</p></div></div><Link href={'/store/' + (product.store_slug || product.store_id)} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-[#D5D2C5] px-4 text-[10px] font-bold uppercase tracking-[.1em] text-[#24543B] transition hover:bg-[#E8F0E9]"><Store className="h-3.5 w-3.5" /> Visit shop</Link></div>}
+          {product.store_name && <div className="mt-7 flex items-center justify-between gap-4 border-y border-[#E5E7DF] bg-transparent py-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-lg font-semibold text-[#315B42]">{product.store_name.charAt(0).toUpperCase()}</div><div className="min-w-0"><p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#7D897F]">Sold by</p><p className="mt-1 truncate text-sm font-semibold text-[#1C2A21]">{product.store_name}</p></div></div><Link href={storefrontHref} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-[#D5D2C5] px-4 text-[10px] font-bold uppercase tracking-[.1em] text-[#24543B] transition hover:bg-[#E8F0E9]"><Store className="h-3.5 w-3.5" /> Visit shop</Link></div>}
           {product.review_count ? <div className="mt-6 flex items-center gap-2 text-xs text-[#56645A]"><Star className="h-4 w-4 fill-[#B68B3B] text-[#B68B3B]" /><strong className="text-[#24543B]">{Number(product.average_rating || 0).toFixed(1)}</strong><span>{product.review_count} reviews</span></div> : <p className="mt-6 text-xs text-[#7D897F]">No reviews yet</p>}
         </div>
       </section>
@@ -230,7 +231,7 @@ export default function ProductDetailPage({ initialProduct, productId }: { initi
             {relatedProducts.map((item, index) => {
               const image = item.images?.[0] || item.image_url
               return <article key={item.id} className="group w-[68%] shrink-0 snap-start sm:w-[42%] lg:w-auto">
-                <Link href={'/store/' + (product.store_slug || product.store_id) + '/product/' + item.id} className="block">
+                <Link href={(storefrontSlug ? storefrontHref : '/store/' + (product.store_slug || product.store_id)) + '?product=' + encodeURIComponent(item.id)} className="block">
                   <div className="aspect-[4/5] overflow-hidden rounded-xl bg-[#E6E4DA]">
                     {image ? <img src={image} alt={item.name} loading={index < 2 ? 'eager' : 'lazy'} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" /> : <div className="grid h-full place-items-center text-[#24543B]/40"><ShoppingBag className="h-9 w-9" /></div>}
                   </div>
@@ -245,7 +246,7 @@ export default function ProductDetailPage({ initialProduct, productId }: { initi
         </div>
       </section>}
       {relatedLoading && <div className="sr-only" role="status">Finding more products from this store…</div>}
-      <div className="mx-auto flex max-w-[1600px] flex-col items-start justify-between gap-4 border-t border-[#DCD9CE] px-4 pb-24 pt-8 sm:flex-row sm:items-center sm:px-8 sm:pb-8 lg:px-12"><div><p className="text-sm font-semibold text-[#1C2A21]">Looking for something different?</p><p className="mt-1 text-xs text-[#7D897F]">Explore more independent sellers and local finds on Kamba.</p></div><Link href="/marketplace/products" className="inline-flex h-11 items-center rounded-full border border-[#BFC5B9] px-5 text-xs font-bold uppercase tracking-[.12em] text-[#24543B] transition hover:bg-[#E8F0E9]">Explore all products <ChevronRight className="ml-2 h-4 w-4" /></Link></div>
+      <div className="mx-auto flex max-w-[1600px] flex-col items-start justify-between gap-4 border-t border-[#DCD9CE] px-4 pb-24 pt-8 sm:flex-row sm:items-center sm:px-8 sm:pb-8 lg:px-12"><div><p className="text-sm font-semibold text-[#1C2A21]">Looking for something different?</p><p className="mt-1 text-xs text-[#7D897F]">Explore more independent sellers and local finds on Kamba.</p></div><Link href={storefrontSlug ? storefrontHref : "/marketplace/products"} className="inline-flex h-11 items-center rounded-full border border-[#BFC5B9] px-5 text-xs font-bold uppercase tracking-[.12em] text-[#24543B] transition hover:bg-[#E8F0E9]">{storefrontSlug ? "Back to store" : "Explore all products"} <ChevronRight className="ml-2 h-4 w-4" /></Link></div>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DCD9CE] bg-[#F7F7F3]/95 px-4 py-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(28,42,33,.08)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1"><p className="text-[9px] font-bold uppercase tracking-[.14em] text-[#7D897F]">Your selection</p><p className="truncate text-base font-semibold tabular-nums text-[#173D2A]">{formatKobo(product.price)}</p></div>
