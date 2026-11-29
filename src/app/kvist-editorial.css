@@ -127,3 +127,34 @@
 .kvist-category-card-meta>span:last-child{display:flex;align-items:center;gap:5px;color:#69655d;font-size:9px;white-space:nowrap}
 @media(max-width:900px){.kvist-category-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.kvist-category-card-0{grid-row:span 1;min-height:190px}}
 @media(max-width:600px){.kvist-category-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-inline:3px}.kvist-category-card{min-height:150px;border-radius:13px}.kvist-category-card-0{grid-row:span 2;min-height:310px}.kvist-category-card-meta{left:10px;right:10px;bottom:10px;flex-direction:column;align-items:flex-start;gap:3px}.kvist-category-card-meta>span:first-child{font-size:14px}}
+
+/* Kamba-branded independent storefront: preserve the editorial layout, use the actual site system. */
+.kvist-storefront { --kv-bg:var(--background); --kv-paper:var(--surface); --kv-ink:var(--text-primary); --kv-muted:var(--text-secondary); --kv-line:var(--border); background:var(--background); color:var(--text-primary); font-family:var(--font-ui); }
+.kvist-storefront .kvist-store-nav,.kvist-storefront .kvist-hero-copy,.kvist-storefront .kvist-about-copy { background:var(--surface); color:var(--text-primary); border:1px solid var(--border); box-shadow:none; }
+.kvist-storefront .kvist-wordmark,.kvist-storefront .kvist-hero-copy h1,.kvist-storefront .kvist-section-heading h2,.kvist-storefront .kvist-about-copy h2,.kvist-storefront .kvist-service-copy h3 { color:var(--text-primary); font-family:var(--font-display); }
+.kvist-storefront .kvist-hero-copy h1 { font-size:clamp(2.8rem,6vw,5.6rem); line-height:.96; letter-spacing:-.07em; }
+.kvist-storefront .kvist-hero-description,.kvist-storefront .kvist-about-copy>p:not(.kvist-kicker),.kvist-storefront .kvist-service-copy>p:not(.kvist-kicker) { color:var(--text-secondary); font-size:14px; line-height:1.8; }
+.kvist-storefront .kvist-kicker { color:var(--primary); font-family:var(--font-ui); } .kvist-storefront .kvist-kicker span { color:var(--gold); }
+.kvist-storefront .kvist-dark-button { background:var(--primary); color:var(--primary-foreground); } .kvist-storefront .kvist-dark-button:hover { background:var(--primary-hover); }
+.kvist-storefront .kvist-light-button,.kvist-storefront .kvist-category-pills a { border-color:var(--border); color:var(--text-primary); }
+.kvist-storefront .kvist-light-button:hover,.kvist-storefront .kvist-category-pills a:hover { border-color:var(--gold); background:var(--gold-soft); color:var(--primary-strong); } .kvist-storefront .kvist-category-pills a span { color:var(--primary); }
+.kvist-storefront .kvist-service-section { background:var(--surface); border:1px solid var(--border); } .kvist-storefront .kvist-map-frame { background:var(--primary-soft); } .kvist-storefront .kvist-map-frame iframe { filter:saturate(.8) contrast(.98); }
+.kvist-storefront .kvist-product-card { color:var(--text-primary); } .kvist-storefront .kvist-product-image { background-color:var(--surface-raised,var(--muted)); border-radius:12px; }
+.kvist-storefront .kvist-product-card-meta,.kvist-storefront .kvist-product-card p,.kvist-storefront .kvist-section-heading>span { color:var(--text-secondary); } .kvist-storefront .kvist-product-card h4 { color:var(--text-primary); font-family:var(--font-ui); font-size:14px; font-weight:650; }
+.kvist-business-overview { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; margin:0 auto 28px; max-width:1440px; border-block:1px solid var(--border); }
+.kvist-business-stat { display:flex; min-width:0; flex-direction:column; gap:6px; padding:22px clamp(12px,2vw,28px); border-right:1px solid var(--border); } .kvist-business-stat:last-child { border-right:0; }
+.kvist-business-stat strong { color:var(--primary-strong); font-family:var(--font-display); font-size:clamp(1.35rem,2.5vw,2rem); font-weight:650; letter-spacing:-.05em; line-height:1; } .kvist-business-stat span { color:var(--text-secondary); font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+@media(max-width:640px){.kvist-business-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.kvist-business-stat{padding:16px 12px;border-bottom:1px solid var(--border)}.kvist-business-stat:nth-child(2n){border-right:0}.kvist-business-stat:last-child{grid-column:1/-1;border-bottom:0}}
+/* Cross-fading, manually navigable store cover slideshow. */
+.kvist-store-slideshow { background:var(--primary-soft); }
+.kvist-store-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0; transform:scale(1.035); transition:opacity .9s ease,transform 5.2s cubic-bezier(.2,.7,.2,1); }
+.kvist-store-slide.is-active { opacity:1; transform:scale(1); }
+.kvist-store-slide-overlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(15,35,23,.12),transparent 35%,rgba(15,35,23,.62)); pointer-events:none; }
+.kvist-store-slide-fallback { position:absolute; inset:0; background:radial-gradient(ellipse at 72% 22%,var(--gold) 0%,var(--primary) 48%,var(--primary-strong) 100%); }
+.kvist-store-slide-controls { position:absolute; z-index:3; right:22px; bottom:62px; display:flex; gap:8px; }
+.kvist-store-slide-controls button { display:grid; width:38px; height:38px; place-items:center; border:1px solid rgba(255,255,255,.7); border-radius:50%; background:rgba(255,255,255,.16); color:white; backdrop-filter:blur(10px); }
+.kvist-store-slide-controls button:hover { background:var(--primary); }
+.kvist-store-slide-dots { position:absolute; z-index:3; left:24px; bottom:30px; display:flex; gap:7px; }
+.kvist-store-slide-dots button { width:7px; height:7px; padding:0; border:0; border-radius:99px; background:rgba(255,255,255,.55); transition:width .25s ease,background .25s ease; }
+.kvist-store-slide-dots button.is-active { width:24px; background:var(--gold); }
+@media(prefers-reduced-motion:reduce){.kvist-store-slide{transition:none;transform:none}}
