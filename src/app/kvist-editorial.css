@@ -188,3 +188,5 @@
 .kvist-search-filter { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 24px; padding:14px 16px; border:1px solid var(--border); border-radius:12px; background:var(--primary-soft); color:var(--text-secondary); font-size:13px; }
 .kvist-search-filter strong { color:var(--primary-strong); font-weight:700; }
 .kvist-clear-filter { color:var(--primary); font-size:12px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+
+.kamba-dashboard-editorial { background:radial-gradient(ellipse at 8% 0%,var(--primary-soft) 0,transparent 26%),radial-gradient(ellipse at 96% 14%,var(--gold-soft) 0,transparent 23%); }
