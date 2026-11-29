@@ -34,6 +34,12 @@
 - Added an explicit `q` field name, `/search` form action, and form-data fallback so homepage search preserves the existing `/search?q=...` route under native and scripted submission.
 - Replaced the static hero card stack with a three-image editorial slideshow using local generated imagery, crossfade transitions, story captions, previous/next controls, pause/play, slide tabs, reduced-motion behavior, and a smoky gradient that blends into the discovery section.
 
+### 4. Editorial marketplace listing surfaces
+
+- Reworked `/marketplace/products` from the older generic card treatment into an image-led editorial directory inspired by Jumia's product presentation without changing the existing product search hook, API contracts, filters, pagination/load-more behavior, refresh action, empty state, stock labels, prices or store-aware detail routing.
+- Added a product-directory visual system in `globals.css`: large image panels, category and stock ribbons, store/product hierarchy, editorial search controls, responsive two/three-column grids, hover motion and reduced-motion fallbacks.
+- Preserved the existing editorial store directory at `/marketplace/stores` and service directory at `/marketplace/services`; both remain on their existing API and route behavior while sharing the listing milestone's image-led direction.
+
 ## Remaining checkpoints
 
 1. Design system and shared components.
@@ -54,6 +60,7 @@
 - `docs/REDESIGN_PROGRESS.md`
 - `docs/DESIGN_RESEARCH.md`
 - `src/app/page.tsx`
+- `src/app/marketplace/products/page.tsx`
 - `src/app/globals.css`
 - `public/kamba-hero-market.jpg`
 - `public/kamba-hero-community.jpg`
@@ -81,6 +88,8 @@
 - Public route smoke checks returned HTTP 200 for `/`, `/search?q=handmade%20bags`, products, stores, services, vendor onboarding, Terms, Privacy and FAQ.
 - The managed browser did not provide a reliable viewport-resize control in this environment, and its click/hydration bridge did not expose a verifiable menu state transition; mobile screenshot and menu open/close remain explicit follow-up checks rather than claimed passes.
 - Hero slideshow visual inspection completed at the available desktop viewport: the image panel layers correctly, the smoky bottom transition is visible, and accessible controls/tabs are present. The browser click bridge did not expose a reliable state transition for the controls, so manual slide advancement remains a follow-up interaction check.
+- Product listing milestone checks: `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass. The production build still emits the existing prerender interruption diagnostic for `/api/vendor/analytics` before completing successfully.
+- Mock-mode route smoke checks returned HTTP 200 for `/marketplace/products`, `/marketplace/stores`, and `/marketplace/services` after the product-directory stylesheet and JSX changes.
 
 ## Next recommended task
 

@@ -5,13 +5,12 @@ import { useState, useEffect } from 'react'
 import { apiJson } from '@/lib/api'
 import type { Product } from '@/types/commerce'
 import { isMockMode } from '@/lib/mock-api'
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { formatKobo } from '@/lib/formatting'
 import { ProductCardSkeleton } from '@/components/ui/skeleton'
 import { ProductFilters } from '@/components/marketplace/product-filters'
 import { useProductSearch } from '@/hooks/useProductSearch'
-import { Search, Filter, Package } from 'lucide-react'
+import { ArrowUpRight, Search, Filter, Package } from 'lucide-react'
 
 export default function ProductsPage() {
   const {
@@ -93,33 +92,21 @@ export default function ProductsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 lg:py-12 space-y-8">
-      <header className="animate-fade-in">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <main className="product-directory">
+      <div className="container mx-auto">
+        <header className="product-directory-hero">
           <div>
-            <h1 className="text-3xl lg:text-4xl font-bold font-display text-text-primary">Products</h1>
-            <p className="text-text-secondary mt-2">Browse products from local stores</p>
+            <p className="editorial-eyebrow">THE KAMBA EDIT / PRODUCTS</p>
+            <h1>Good things,<br /><em>well found.</em></h1>
+            <p>Everyday objects, independent makers and useful finds from stores around your area.</p>
           </div>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={() => refresh()} disabled={loading}>
-              <Package className="w-4 h-4 mr-2" />
-              Refresh
-            </Button>
-          </div>
-        </div>
+          <div className="product-directory-hero-note"><Package size={25} /><span>LOCAL FINDS</span><strong>{pagination.total.toLocaleString()} products to explore</strong></div>
+        </header>
 
-        {/* Search Bar */}
-        <div className="relative max-w-xl">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-tertiary" />
-          <input
-            type="search"
-            placeholder="Search products, brands, categories..."
-            value={filters.query}
-            onChange={(e) => setFilters({ query: e.target.value })}
-            className="w-full flex h-12 pl-12 pr-4 py-2.5 text-sm text-text-primary placeholder:text-text-tertiary transition-all duration-200 bg-surface border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary"
-          />
+        <div className="product-directory-controls">
+          <label className="product-directory-search"><Search size={17} /><input type="search" placeholder="Search products, brands or categories" value={filters.query} onChange={(e) => setFilters({ query: e.target.value })} /></label>
+          <Button variant="outline" onClick={() => refresh()} disabled={loading}><Package className="w-4 h-4" /> Refresh</Button>
         </div>
-      </header>
 
       {!isMockMode && filters.location.trim() && (
         <p role="status" className="rounded-lg border border-gold-dim bg-gold-soft px-4 py-3 text-sm text-text-primary">
@@ -133,7 +120,7 @@ export default function ProductsPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+      <div className="product-directory-layout">
         {/* Filters Sidebar */}
         <ProductFilters
           filters={filters}
@@ -147,11 +134,9 @@ export default function ProductsPage() {
         />
 
         {/* Products Grid */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between mb-6">
-            <p className="text-sm text-text-secondary">
-              {pagination.total} product{pagination.total !== 1 ? 's' : ''} found
-            </p>
+        <div className="min-w-0 flex-1">
+          <div className="product-directory-results-head">
+            <div><p className="editorial-eyebrow">BROWSE THE COLLECTION</p><h2>{filters.query ? 'Matching products.' : 'The everyday edit.'}</h2><p>{pagination.total} product{pagination.total !== 1 ? 's' : ''} found</p></div>
             {hasActiveFilters && (
               <Button variant="ghost" size="sm" onClick={clearFilters}>
                 <Filter className="w-3.5 h-3.5 mr-1.5" />
@@ -160,47 +145,20 @@ export default function ProductsPage() {
             )}
           </div>
 
-          <div className="marketplace-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" style={{ animationDelay: '100ms' }}>
+          <div className="product-directory-grid marketplace-grid" style={{ animationDelay: '100ms' }}>
             {products.map((product) => (
-              <Card data-scroll-reveal key={product.id} variant="elevated" className="h-full group">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-text-primary group-hover:text-coral transition-colors line-clamp-1">{product.name}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 pb-2">
-                  {product.image_url ? (
-                    <Link href={productHref(product)}>
-                      <img
-                        src={product.image_url}
-                        alt={product.name}
-                        className="w-full h-48 object-cover rounded-xl group-hover:scale-[1.02] transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </Link>
-                  ) : (
-                    <Link href={`/marketplace/products/${product.id}`}>
-                      <div className="w-full h-48 bg-ink-raised/50 rounded-xl flex items-center justify-center group-hover:bg-ink-raised/70 transition-colors">
-                        <svg className="w-12 h-12 text-text-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                    </Link>
-                  )}
-                  {product.description && (
-                    <p className="text-sm text-text-tertiary line-clamp-2">{product.description}</p>
-                  )}
-                </CardContent>
-                <CardFooter className="pt-0 flex items-center justify-between">
-                  <span className="text-lg font-bold text-text-primary">{formatKobo(product.price)}</span>
-                  <Link href={`/marketplace/products/${product.id}`}>
-                    <Button variant="ghost" size="sm" className="group-hover:text-coral transition-colors">
-                      View
-                      <svg className="ml-1.5 w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                      </svg>
-                    </Button>
-                  </Link>
-                </CardFooter>
-              </Card>
+              <article data-scroll-reveal key={product.id} className="product-directory-card">
+                <Link href={productHref(product)} className="product-directory-image">
+                  {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" /> : <div className="product-directory-image-fallback"><Package size={38} /></div>}
+                  <span className="product-directory-category">{product.category || 'LOCAL FIND'}</span>
+                  {!product.in_stock && <span className="product-directory-stock">OUT OF STOCK</span>}
+                </Link>
+                <div className="product-directory-card-meta">
+                  <div className="product-directory-card-heading"><div><p>{product.store_name || 'Kamba marketplace'}</p><Link href={productHref(product)}><h3>{product.name}</h3></Link></div><ArrowUpRight size={18} /></div>
+                  {product.description && <p className="product-directory-description">{product.description}</p>}
+                  <div className="product-directory-card-footer"><strong>{formatKobo(product.price)}</strong><Link href={productHref(product)}>View find <ArrowUpRight size={13} /></Link></div>
+                </div>
+              </article>
             ))}
             {products.length === 0 && (
               <div className="col-span-full text-center py-16">
@@ -231,6 +189,7 @@ export default function ProductsPage() {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </main>
   )
 }
