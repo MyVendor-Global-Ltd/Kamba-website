@@ -578,36 +578,9 @@ function StoreSearchCard({ store, query }: { store: SearchStore; query: string }
         ) : (
           <p className="text-sm text-text-tertiary line-clamp-2">{store.description || 'Explore this local store and its catalogue.'}</p>
         )}
-        <Link href={`/store/${store.slug}`} className="inline-flex items-center text-sm font-medium text-coral hover:underline">
+        <Link href={storefrontHref} className="inline-flex items-center text-sm font-medium text-coral hover:underline">
           Explore store <ChevronRight className="w-4 h-4 ml-1" />
         </Link>
-      </CardContent>
-    </Card>
-  )
-}
-
-function ProductSearchCard({ product }: { product: Product }) {
-  const imageUrl = product.images?.[0] || product.image_url || '/placeholder-product.jpg'
-  const available = product.is_available !== false && product.in_stock !== false && product.stock_quantity > 0
-
-  return (
-    <Card variant="elevated" className="h-full group">
-      <Link href={`/marketplace/products/${product.id}`} className="block">
-        <div className="aspect-[4/3] overflow-hidden rounded-t-xl bg-ink-raised/30">
-          <img src={imageUrl} alt={product.name} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" loading="lazy" />
-        </div>
-      </Link>
-      <CardContent className="p-4 space-y-2">
-        <Link href={`/marketplace/products/${product.id}`} className="font-semibold text-text-primary group-hover:text-coral transition-colors line-clamp-2">
-          {product.name}
-        </Link>
-        {product.store_name && <p className="text-xs text-text-tertiary">{product.store_name}</p>}
-        <p className="text-sm font-semibold text-text-primary">{formatKobo(product.price)}</p>
-        {typeof product.stock_quantity === 'number' && (
-          <p className="text-xs text-text-tertiary">
-            {available ? 'In stock' : 'Out of stock'}
-          </p>
-        )}
       </CardContent>
     </Card>
   )
