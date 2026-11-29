@@ -24,11 +24,11 @@ type PublicStore = Store & {
   vendor_profiles?: { is_verified?: boolean; verification_tier?: string } | null
 }
 
-function StoreProduct({ product, index }: { product: Product; index: number }) {
+function StoreProduct({ product, index, storeSlug }: { product: Product; index: number; storeSlug: string }) {
   const image = product.images?.[0] || product.image_url
   return (
     <article className="group min-w-0">
-      <Link href={'/marketplace/products/' + product.id} className="block min-w-0">
+      <Link href={'/store/' + encodeURIComponent(storeSlug) + '/product/' + encodeURIComponent(product.id)} className="block min-w-0">
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-muted">
           {image ? <img src={image} alt={product.name} loading={index < 3 ? 'eager' : 'lazy'} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]" /> : <div className="grid h-full w-full place-items-center bg-primary-soft text-primary"><Package className="h-9 w-9 opacity-70" /></div>}
           <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-sm bg-background/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-primary-strong">{product.category || 'From the collection'}</span>
@@ -225,7 +225,7 @@ export default function StoreDetailPage({ initialStore, initialProducts }: { ini
         </div>
         {productsError && <p role="status" className="mb-6 rounded-sm border border-border bg-surface px-4 py-3 text-sm text-text-secondary">{productsError}</p>}
         {products.length > 0 ? <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4 lg:gap-x-7">
-          {products.map((product, index) => <div id={'store-product-' + product.id} key={product.id} className={'min-w-0 ' + (highlightedProductId === product.id ? 'rounded-sm outline outline-2 outline-gold outline-offset-4' : '')}><StoreProduct product={product} index={index} /></div>)}
+          {products.map((product, index) => <div id={'store-product-' + product.id} key={product.id} className={'min-w-0 ' + (highlightedProductId === product.id ? 'rounded-sm outline outline-2 outline-gold outline-offset-4' : '')}><StoreProduct product={product} index={index} storeSlug={store.slug} /></div>)}
         </div> : <div className="grid min-h-[280px] place-items-center border-y border-border px-5 py-14 text-center"><div className="max-w-md"><Package className="mx-auto h-8 w-8 text-gold" /><h3 className="mt-5 font-display text-2xl font-semibold sm:text-3xl">A collection in the making.</h3><p className="mt-3 text-sm leading-6 text-text-secondary">This store is open, but its products are not listed yet. Check back soon.</p></div></div>}
       </section>
 
