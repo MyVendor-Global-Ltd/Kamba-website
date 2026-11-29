@@ -462,6 +462,12 @@ function SearchPageContent() {
   )
 }
 
+function canonicalProductHref(product: Product) {
+  const item = product as Product & { business_slug?: string | null; store_slug?: string | null }
+  const slug = item.business_slug || item.store_slug
+  return slug ? '/store/' + encodeURIComponent(slug) + '?product=' + encodeURIComponent(product.id) : '/marketplace/products/' + encodeURIComponent(product.id)
+}
+
 function SearchProductCatalog({ products, query }: { products: Product[]; query: string }) {
   const featured = products[0]
   const moreProducts = products.slice(1, 10)
@@ -511,7 +517,7 @@ function SearchProductCatalog({ products, query }: { products: Product[]; query:
   return (
     <div className="space-y-8">
       <article className="grid overflow-hidden rounded-[1.6rem] border border-[#E2E0D6] bg-[#FFFDF8] shadow-[0_12px_40px_rgba(31,54,39,.06)] lg:grid-cols-[minmax(0,1.12fr)_minmax(340px,.88fr)]">
-        <Link href={`/marketplace/products/${featured.id}`} className="group relative flex min-h-[300px] items-center justify-center overflow-hidden bg-[#ECEDE5] p-5 sm:min-h-[440px] lg:min-h-[540px]" aria-label={`View ${featured.name}`}>
+        <Link href={canonicalProductHref(featured)} className="group relative flex min-h-[300px] items-center justify-center overflow-hidden bg-[#ECEDE5] p-5 sm:min-h-[440px] lg:min-h-[540px]" aria-label={`View ${featured.name}`}>
           {image ? <img src={image} alt={featured.name} className="h-full max-h-[620px] w-full object-contain transition-transform duration-700 group-hover:scale-[1.025]" fetchPriority="high" /> : <div className="grid aspect-square w-full place-items-center text-[#315B42]/30"><ShoppingBag className="h-20 w-20" /></div>}
           <span className="absolute left-5 top-5 rounded-full border border-white/70 bg-[#F7F7F3]/90 px-4 py-2 text-[10px] font-bold uppercase tracking-[.16em] text-[#315B42] backdrop-blur">{featured.category || 'Kamba find'}</span>
           <span className="absolute bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#315B42] text-white shadow-lg transition group-hover:-translate-y-1"><ArrowUpRight className="h-5 w-5" /></span>
@@ -541,7 +547,7 @@ function SearchProductCatalog({ products, query }: { products: Product[]; query:
         <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
           {moreProducts.map((product) => {
             const productImage = product.images?.[0] || product.image_url
-            return <Link key={product.id} href={`/marketplace/products/${product.id}`} className="group w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-[23%]">
+            return <Link key={product.id} href={canonicalProductHref(product)} className="group w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-[23%]">
               <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-[#ECEDE5]"><img src={productImage || '/placeholder-product.jpg'} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" /></div>
               <div className="flex items-start justify-between gap-2 py-3"><h4 className="min-w-0 text-sm font-semibold leading-5 text-[#1D3426]">{product.name}</h4><span className="shrink-0 text-sm font-semibold text-[#315B42]">{formatKobo(product.price)}</span></div>
               {product.store_name && <p className="text-xs text-[#7B867B]">{product.store_name}</p>}
