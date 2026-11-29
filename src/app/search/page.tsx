@@ -380,10 +380,23 @@ function SearchPageContent() {
               </section>
             )}
 
+            {/jeans?|denim/i.test(query) && (
+              <section className="mb-12 rounded-[1.5rem] border border-[#E2E0D6] bg-[#F1F0E8] p-5 sm:p-7">
+                <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9A7A3D]">Explore another style</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#1D3426] [font-family:Georgia,'Times_New_Roman',serif]">Still looking for the right fit?</h2>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {['Wide-leg jeans', 'Straight-leg jeans', 'Baggy jeans', 'Cargo jeans', 'Denim jackets'].map((suggestion) => (
+                    <Link key={suggestion} href={`/search?q=${encodeURIComponent(suggestion)}`} className="inline-flex h-10 items-center rounded-full border border-[#C9CFC5] bg-[#FFFDF8] px-4 text-xs font-semibold text-[#315B42] transition hover:border-[#315B42] hover:bg-[#E8F0E9]">{suggestion}<ArrowUpRight className="ml-2 h-3.5 w-3.5" /></Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {results.stores.length > 0 && (
               <section className="mb-12">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-xl font-bold font-display text-text-primary">Stores with {query}</h2>
+                <div className="mb-6 flex flex-col gap-1">
+                  <h2 className="text-xl font-bold font-display text-text-primary">You might also like</h2>
+                  <p className="text-sm text-text-tertiary">More local stores carrying {query} and similar finds.</p>
                   <Button variant="ghost" size="sm" onClick={() => setActiveTab('stores')}>
                     View all <ChevronRight className="w-4 h-4 ml-1" />
                   </Button>
