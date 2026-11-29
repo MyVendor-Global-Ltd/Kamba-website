@@ -21,9 +21,9 @@ type ProductResponse = Product & {
   review_count?: number
 }
 
-export default function ProductDetailPage({ initialProduct }: { initialProduct?: Product | null }) {
+export default function ProductDetailPage({ initialProduct, productId }: { initialProduct?: Product | null; productId?: string }) {
   const params = useParams()
-  const id = params.id as string
+  const id = productId || (params?.id as string) || ''
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null)
   const [loading, setLoading] = useState(!initialProduct)
   const [error, setError] = useState('')
