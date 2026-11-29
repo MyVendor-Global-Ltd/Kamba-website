@@ -16,6 +16,7 @@ type StoreSeo = {
   location_text?: string | null
   business_profiles?: {
     business_name?: string
+    business_slug?: string | null
     tagline?: string | null
     location_visibility?: string
     location_text?: string | null
