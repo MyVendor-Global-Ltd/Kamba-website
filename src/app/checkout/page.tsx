@@ -23,6 +23,43 @@ interface DeliveryZone {
   name: string
 }
 
+
+const CHECKOUT_ATTEMPT_STORAGE_KEY = 'kamba:checkout-attempt:v1'
+
+function getCheckoutAttemptKey(fingerprint: string): string {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(CHECKOUT_ATTEMPT_STORAGE_KEY) || 'null') as
+      | { fingerprint?: string; key?: string }
+      | null
+    if (stored?.fingerprint === fingerprint && typeof stored.key === 'string' && stored.key.length >= 8) {
+      return stored.key
+    }
+  } catch {
+    // Session storage is optional; the backend still validates the checkout.
+  }
+
+  const key = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `kamba-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  try {
+    sessionStorage.setItem(CHECKOUT_ATTEMPT_STORAGE_KEY, JSON.stringify({ fingerprint, key }))
+  } catch {
+    // Keep the current attempt usable even when browser storage is unavailable.
+  }
+  return key
+}
+
+function clearCheckoutAttemptKey(key: string) {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(CHECKOUT_ATTEMPT_STORAGE_KEY) || 'null') as
+      | { key?: string }
+      | null
+    if (stored?.key === key) sessionStorage.removeItem(CHECKOUT_ATTEMPT_STORAGE_KEY)
+  } catch {
+    // A stale idempotency key is harmless; the next checkout will generate a new one.
+  }
+}
+
 export default function CheckoutPage() {
   const router = useRouter()
   const { cart, isLoading, refresh } = useCartContext()
@@ -130,14 +167,13 @@ export default function CheckoutPage() {
         }
       }
 
-      const idempotencyKey = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? crypto.randomUUID()
-        : `kamba-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      const productIds = cartItems.map((item) => item.product_id).filter(Boolean)
       const checkoutBody = formData.deliveryType === 'pickup'
-        ? { delivery_type: 'pickup' }
+        ? { product_ids: productIds, delivery_type: 'pickup' as const }
         : {
-            delivery_type: 'delivery',
-            delivery_mode: 'express',
+            product_ids: productIds,
+            delivery_type: 'delivery' as const,
+            delivery_mode: 'express' as const,
             delivery_address: {
               recipient_name: formData.recipientName.trim(),
               phone: formData.phone.trim(),
@@ -148,12 +184,19 @@ export default function CheckoutPage() {
               zone_id: selectedZoneId,
             },
           }
+      const attemptFingerprint = JSON.stringify({
+        items: cartItems.map((item) => ({ product_id: item.product_id, quantity: item.quantity }))
+          .sort((a, b) => a.product_id.localeCompare(b.product_id)),
+        checkout: checkoutBody,
+      })
+      const idempotencyKey = getCheckoutAttemptKey(attemptFingerprint)
 
       const result = await apiJson<{ checkout: { id: string }; orders: Array<{ id: string }> }>('/commerce/marketplace-checkouts', {
         method: 'POST',
         headers: { 'Idempotency-Key': idempotencyKey },
         body: JSON.stringify(checkoutBody),
       })
+      clearCheckoutAttemptKey(idempotencyKey)
       await refresh()
       router.push(`/checkout/payment?checkout_id=${encodeURIComponent(result.checkout.id)}`)
     } catch (err) {
