@@ -98,33 +98,49 @@ export default async function BusinessStorefront({ params, searchParams }: Props
   const visibility = business.location_visibility || business.location?.location_visibility
   const visibleLocation = visibility === 'public' ? business.location?.location_text || business.location_text : business.location?.service_area_text || business.service_area_text
   const schema = { '@context': 'https://schema.org', '@type': 'OnlineStore', name, description: tagline, url: `https://www.kamba.ng/store/${slug}`, image: images.slice(0, 8), areaServed: visibleLocation || 'Nigeria' }
-  return <div className="kvist-storefront">
+  return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(schema) }} />
-    <div className="kvist-store-nav kvist-stitch-nav">
-      <div className="kvist-stitch-brand"><KambaLogo href="/" iconSize={32} className="kvist-store-brand" /><span>Stores</span></div>
-      <nav aria-label="Store sections">{hasProducts && <a href="#products">Products</a>}{hasServices && <a href="#services">Services</a>}<a href="#about">Location</a></nav>
-      <div className="kvist-nav-actions"><Link href="/search" aria-label="Search Kamba">Search</Link><Link href="/cart" className="kvist-bag">Bag <span>↗</span></Link></div>
+    <div className="kvist-mobile-storefront">
+    <div className="kvist-mobile-topbar">
+      <Link href="/marketplace/stores" className="kvist-mobile-back" aria-label="Back to stores">←</Link>
+      <KambaLogo href="/" iconSize={29} className="kvist-store-brand" />
+      <div className="kvist-mobile-top-actions"><Link href="/search" aria-label="Search Kamba">⌕</Link><Link href="/cart" aria-label="Shopping bag">Bag</Link></div>
     </div>
-    <section className="kvist-stitch-cover" aria-label={name + " store cover"}>
+    <section className="kvist-mobile-cover" aria-label={name + " store cover"}>
       <StorefrontSlideshow images={slideshowImages} storeName={name} logoUrl={store?.store_logo_url || undefined} includeLogoSlide={store?.store_logo_in_slideshow === true} />
-      <div className="kvist-stitch-cover-shade" />
-      <div className="kvist-stitch-cover-label"><span className="kvist-live-dot" />{business.is_verified ? 'KAMBA VERIFIED BUSINESS' : 'LOCAL BUSINESS ON KAMBA'}</div>
+      <div className="kvist-mobile-cover-shade" />
+      <span className="kvist-mobile-cover-tag">{business.is_verified ? "✓ Kamba verified" : "Local business on Kamba"}</span>
     </section>
-    <section className="kvist-stitch-profile" aria-label={name + " store profile"}>
-      <div className="kvist-stitch-profile-main">
-        <div className="kvist-stitch-avatar">{store?.store_logo_url ? <img src={store.store_logo_url} alt={name + " logo"} /> : <span>{name.split(/\s+/).slice(0,2).map((part: string) => part[0]).join('').toUpperCase()}</span>}{business.is_verified && <span className="kvist-stitch-verified" title="Kamba verified"><span>✓</span></span>}</div>
-        <div className="kvist-stitch-title"><p className="kvist-kicker">WELCOME TO THE STORE</p><h1>{name}</h1><p>{business.tagline || store?.description || 'Discover what this local business has to offer.'}</p></div>
-        <div className="kvist-stitch-profile-cta">{hasProducts && <a href="#products" className="kvist-dark-button">Shop products <ArrowDownRight size={16}/></a>}{hasServices && <a href="#services" className="kvist-light-button">View services <ArrowRight size={15}/></a>}</div>
+    <section className="kvist-mobile-profile">
+      <div className="kvist-mobile-identity">
+        <div className="kvist-mobile-avatar">{store?.store_logo_url ? <img src={store.store_logo_url} alt={name + " logo"} /> : <span>{name.split(/\s+/).slice(0,2).map((part: string) => part[0]).join("").toUpperCase()}</span>}</div>
+        <div><p className="kvist-kicker">WELCOME TO THE STORE</p><h1>{name}</h1><p>{business.tagline || store?.description || "Discover what this local business has to offer."}</p></div>
       </div>
-      <div className="kvist-stitch-meta">{visibleLocation && <span><MapPin size={15}/>{visibleLocation}</span>}{business.is_verified && <span className="kvist-stitch-verified-label">Verified on Kamba</span>}</div>
-      <div className="kvist-stitch-stats" aria-label="Store activity">
-        {((store?.follower_count ?? business.follower_count ?? 0) > 0) && <div><strong>{(store?.follower_count ?? business.follower_count ?? 0).toLocaleString()}</strong><span>Followers</span></div>}
+      {visibleLocation && <p className="kvist-mobile-location"><MapPin size={14}/>{visibleLocation}</p>}
+      <div className="kvist-mobile-actions">{hasProducts && <a href="#mobile-products" className="kvist-dark-button">Shop products <ArrowDownRight size={15}/></a>}{hasServices && <a href="#mobile-services" className="kvist-light-button">View services <ArrowRight size={15}/></a>}</div>
+      <div className="kvist-mobile-stats">
+        {(store?.follower_count ?? business.follower_count ?? 0) > 0 && <div><strong>{(store?.follower_count ?? business.follower_count ?? 0).toLocaleString()}</strong><span>Followers</span></div>}
         <div><strong>{products.length.toLocaleString()}</strong><span>Products</span></div>
         {totalViews > 0 && <div><strong>{totalViews.toLocaleString()}</strong><span>Product views</span></div>}
         {categories.length > 0 && <div><strong>{categories.length.toLocaleString()}</strong><span>Collections</span></div>}
       </div>
-      <div className="kvist-stitch-intro"><div><p className="kvist-kicker">A LITTLE ABOUT THE BUSINESS</p><p>{description}</p></div><span className="kvist-stitch-intro-mark">K.</span></div>
+      <div className="kvist-mobile-about"><p className="kvist-kicker">ABOUT THE BUSINESS</p><p>{description}</p></div>
     </section>
+    {hasProducts && <section id="mobile-products" className="kvist-mobile-section">
+      <div className="kvist-mobile-section-heading"><div><p className="kvist-kicker">SHOP THE STORE</p><h2>Find your next<br/><em>favourite.</em></h2></div><span>{products.length} {products.length === 1 ? "product" : "products"}</span></div>
+      {categories.length > 0 && <nav className="kvist-mobile-categories" aria-label="Product categories">{categories.map((category) => <a key={category} href={"#mobile-category-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>{category}</a>)}</nav>}
+      {selectedProduct && <div className="kvist-search-filter"><span>Showing matches for <strong>{selectedProduct}</strong></span><Link href={"/store/" + encodeURIComponent(business.slug)} className="kvist-clear-filter">Clear</Link></div>}
+      {selectedProduct ? (featuredProduct ? <div className="kvist-mobile-product-grid">{catalogueProducts.map((product) => <ProductCard product={product} businessSlug={business.slug} key={product.id}/>)}</div> : <div className="kvist-catalogue-empty"><h3>No matching products yet</h3><p>Try another search or browse the full catalogue.</p><Link href={"/store/" + encodeURIComponent(business.slug)} className="kvist-dark-button">View all products</Link></div>) : categories.length ? categories.map((category) => <div className="kvist-mobile-collection" id={"mobile-category-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-")} key={category}><div className="kvist-mobile-collection-heading"><h3>{category}</h3><span>{products.filter((p) => p.category === category).length} items</span></div><div className="kvist-mobile-product-grid">{products.filter((p) => p.category === category).slice(0, 8).map((product) => <ProductCard product={product} businessSlug={business.slug} key={product.id}/>)}</div></div>) : <div className="kvist-mobile-product-grid">{products.slice(0, 12).map((product) => <ProductCard product={product} businessSlug={business.slug} key={product.id}/>)}</div>}
+    </section>}
+    {hasServices && <section id="mobile-services" className="kvist-mobile-service"><div className="kvist-mobile-section-heading"><div><p className="kvist-kicker">NEED A SERVICE?</p><h2>Good work.<br/><em>Done with care.</em></h2></div></div><article><div className="kvist-mobile-service-image" style={{backgroundImage: service?.service_images?.[0] ? `url("${service.service_images[0]}")` : undefined}}/><div className="kvist-mobile-service-copy"><p className="kvist-kicker">{service?.category || "SERVICES"}</p><h3>{service?.service_title || service?.name || business.name}</h3><p>{service?.description || "Explore the services offered by this business."}</p><Link href={`/marketplace/services/${service?.slug || ""}`} className="kvist-dark-button">Explore service <ArrowRight size={15}/></Link></div></article></section>}
+    <section id="mobile-about" className="kvist-mobile-map-section"><div><p className="kvist-kicker">FIND THE BUSINESS</p><h2>Know the<br/><em>area.</em></h2>{visibleLocation && <p className="kvist-mobile-location"><MapPin size={14}/>{visibleLocation}</p>}</div>{visibleLocation ? <iframe title={"Map showing " + business.name + " area"} src={`https://www.google.com/maps?q=${encodeURIComponent(visibleLocation)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/> : <div className="kvist-mobile-map-placeholder">Location details coming soon</div>}</section>
+    <nav className="kvist-mobile-bottom-nav" aria-label="Main navigation"><Link href="/">Home</Link><Link href="/search">Search</Link><Link href="/marketplace/stores">Stores</Link><Link href="/cart">Bag</Link></nav>
+
+    </div>
+    <div className="kvist-storefront kvist-desktop-storefront">
+    <div className="kvist-store-nav"><KambaLogo href="/" iconSize={35} className="kvist-store-brand" /><nav aria-label="Store sections">{hasProducts && <a href="#products">Products</a>}{hasServices && <a href="#services">Services</a>}<a href="#about">About</a></nav><div className="kvist-nav-actions"><Link href="/search">Search</Link><Link href="/cart" className="kvist-bag">Bag <span>↗</span></Link></div></div>
+    <section className="kvist-hero"><div className="kvist-hero-copy"><p className="kvist-kicker">A BUSINESS ON KAMBA <span>·</span> {business.is_verified ? 'VERIFIED' : 'LOCAL BUSINESS'}</p><h1>{name}</h1><p className="kvist-hero-description">{description}</p><div className="kvist-hero-meta">{visibleLocation && <span><MapPin size={14}/>{visibleLocation}</span>}{business.follower_count ? <span>{business.follower_count.toLocaleString()} followers</span> : null}</div><div className="kvist-hero-ctas">{hasProducts && <a href="#products" className="kvist-dark-button">Explore products <ArrowDownRight size={16}/></a>}{hasServices && <a href="#services" className="kvist-light-button">Explore services <ArrowRight size={15}/></a>}</div></div><StorefrontSlideshow images={slideshowImages} storeName={name} logoUrl={store?.store_logo_url || undefined} includeLogoSlide={store?.store_logo_in_slideshow === true} /></section>
+    <section className="kvist-business-overview" aria-label={name + " business overview"}><div className="kvist-business-stat"><strong>{(store?.follower_count ?? business.follower_count ?? 0).toLocaleString()}</strong><span>Followers</span></div><div className="kvist-business-stat"><strong>{products.length.toLocaleString()}</strong><span>Products listed</span></div><div className="kvist-business-stat"><strong>{totalViews.toLocaleString()}</strong><span>Product views</span></div><div className="kvist-business-stat"><strong>{categories.length.toLocaleString()}</strong><span>Collections</span></div><div className="kvist-business-stat"><strong>{business.is_verified ? "Verified" : "On Kamba"}</strong><span>Business status</span></div></section>
     {hasProducts && <section id="products" className="kvist-section"><div className="kvist-section-heading"><div><p className="kvist-kicker">01 / THE COLLECTION</p><h2>Find your<br/><em>next favourite.</em></h2></div><span>{selectedProduct ? `${catalogueProducts.length} matches for “${selectedProduct}”` : `${products.length} ${products.length === 1 ? 'piece' : 'pieces'}`}</span></div>{selectedProduct && <div className="kvist-search-filter"><span>Showing matches for <strong>{selectedProduct}</strong></span><Link href={`/store/${encodeURIComponent(business.slug)}`} className="kvist-clear-filter">Clear search</Link></div>}{categories.length > 0 && !selectedProduct && <nav className="kvist-category-pills" aria-label="Browse product collections">{categories.map((category) => <a href={"#category-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-")} key={category}>{category}<span>{products.filter((product) => product.category === category).length}</span></a>)}</nav>}{selectedProduct ? (featuredProduct ? <div className="kvist-catalogue-results">
         <article className="kvist-catalogue-feature">
           <div className="kvist-catalogue-copy">
@@ -154,6 +170,7 @@ export default async function BusinessStorefront({ params, searchParams }: Props
     <section id="about" className="kvist-about-section"><div className="kvist-about-copy"><p className="kvist-kicker">03 / FIND US</p><h2>Come by.<br/><em>Say hello.</em></h2><p>{business.name} is part of the Kamba local business community.</p>{visibleLocation && <p className="kvist-location"><MapPin size={16}/>{visibleLocation}</p>}</div><div className="kvist-map-frame">{visibleLocation ? <iframe title={`Map showing ${business.name} area`} src={`https://www.google.com/maps?q=${encodeURIComponent(visibleLocation)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/> : <div className="kvist-map-placeholder"><MapPin size={25}/><span>Location details coming soon</span></div>}</div></section>
     
   </div>
+    </>
 }
 function ProductCard({ product, businessSlug }: { product: Product & { business_slug?: string }; businessSlug: string }) {
   const image = product.images?.[0] || product.image_url
