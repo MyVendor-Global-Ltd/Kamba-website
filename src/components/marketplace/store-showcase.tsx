@@ -137,7 +137,7 @@ export function StoreShowcase() {
             id: store.id,
             type: 'store',
             title: store.store_name || 'Local store',
-            href: store.business_profiles?.business_slug ? '/store/' + encodeURIComponent(store.business_profiles.business_slug) : '/marketplace/stores/' + encodeURIComponent(store.slug),
+            href: store.business_profiles?.business_slug ? '/store/' + encodeURIComponent(store.business_profiles.business_slug) : '/store/' + encodeURIComponent(store.slug),
             image: store.store_image_url || undefined,
             detail: store.location_text || undefined,
           })
@@ -175,7 +175,7 @@ export function StoreShowcase() {
           id: product.id,
           type: 'product',
           title: product.name,
-          href: (product.business_slug || ((product.store_slug || product.store_id) ? businessSlugByStoreSlug.get(product.store_slug || product.store_id || '') : undefined)) ? '/store/' + encodeURIComponent(product.business_slug || businessSlugByStoreSlug.get(product.store_slug || product.store_id || '')!) + '?product=' + encodeURIComponent(product.id) : '/marketplace/products/' + encodeURIComponent(product.id),
+          href: (product.business_slug || ((product.store_slug || product.store_id) ? businessSlugByStoreSlug.get(product.store_slug || product.store_id || '') : undefined)) ? '/store/' + encodeURIComponent(product.business_slug || businessSlugByStoreSlug.get(product.store_slug || product.store_id || '')!) + '?product=' + encodeURIComponent(product.id) : product.store_slug ? '/store/' + encodeURIComponent(product.store_slug) + '?product=' + encodeURIComponent(product.id) : '/marketplace/products/' + encodeURIComponent(product.id),
           image: product.image_url,
           price: product.price,
         })
