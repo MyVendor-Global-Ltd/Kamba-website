@@ -3,87 +3,146 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, MapPin, Package, Search, Store, Wrench } from 'lucide-react'
+import { ArrowLeft, ArrowRight, MapPin, Package, Pause, Play, Search, Sparkles, Store, Wrench } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { StoreShowcase } from '@/components/marketplace/store-showcase'
+
+const quickLinks = [
+  { href: '/marketplace/products', label: 'Shop products', detail: 'Everyday finds from local stores', icon: Package },
+  { href: '/marketplace/stores', label: 'Browse stores', detail: 'Discover businesses around your area', icon: Store },
+  { href: '/marketplace/services', label: 'Find a service', detail: 'People who can help get it done', icon: Wrench },
+]
+
+const heroSlides = [
+  { src: '/kamba-hero-market.jpg', alt: 'A warm market table with woven baskets, ceramics and everyday goods', kicker: 'SHOP YOUR AREA', title: 'Good finds are closer than you think.' },
+  { src: '/kamba-hero-community.jpg', alt: 'A sunlit neighborhood storefront framed by plants and a bicycle', kicker: 'YOUR COMMUNITY', title: 'Meet the places that make your area feel like home.' },
+  { src: '/kamba-hero-craft.jpg', alt: 'Hands arranging handmade craft goods and folded textiles on a worktable', kicker: 'MADE NEARBY', title: 'Find something made with a human touch.' },
+]
 
 export default function Home() {
   const router = useRouter()
   const { state } = useAuth()
   const [searchTerm, setSearchTerm] = useState('')
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [slideshowPaused, setSlideshowPaused] = useState(false)
 
   useEffect(() => {
     if (!state.isLoading && state.isAuthenticated) router.replace('/marketplace')
   }, [state.isLoading, state.isAuthenticated, router])
 
-  if (state.isLoading || state.isAuthenticated) return null
+  useEffect(() => {
+    if (slideshowPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const interval = window.setInterval(() => setActiveSlide((slide) => (slide + 1) % heroSlides.length), 5200)
+    return () => window.clearInterval(interval)
+  }, [slideshowPaused])
+
+  if (state.isAuthenticated) return null
 
   return (
-    <div className="pb-16">
-      <section className="flex min-h-[100svh] items-center border-b border-border bg-surface md:min-h-[100svh]">
-        <div className="container grid w-full gap-10 py-14 md:grid-cols-[1.1fr_0.9fr] md:items-center md:py-20">
-          <div className="max-w-2xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground">
-              <MapPin className="h-3.5 w-3.5" /> Local finds. Real people. Your area.
-            </div>
-            <h1 className="max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight text-text-primary sm:text-5xl lg:text-6xl">
-              Your neighbourhood has more to offer.
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-text-secondary">
-              Discover products, independent shops and useful services around you. Find the right people nearby, then buy or book with clarity.
+    <div className="home-editorial pb-16">
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="container home-hero-grid">
+          <div className="home-hero-copy motion-enter-left">
+            <div className="home-eyebrow"><MapPin aria-hidden="true" /> Nearby finds, made simple</div>
+            <h1 id="home-title">Your area has more to offer.</h1>
+            <p className="home-hero-lede">
+              Discover products, independent stores and useful services around your campus or neighbourhood. Shop or book with the details you need, all in one place.
             </p>
             <form
               role="search"
               aria-label="Search Kamba"
-              className="mt-7 flex max-w-xl gap-2"
+              className="home-search"
+              action="/search"
+              method="get"
               onSubmit={(event) => {
                 event.preventDefault()
-                const query = searchTerm.trim()
+                const submittedQuery = new FormData(event.currentTarget).get('q')
+                const query = (typeof submittedQuery === 'string' ? submittedQuery : searchTerm).trim()
                 if (query) router.push('/search?q=' + encodeURIComponent(query))
               }}
             >
               <label className="sr-only" htmlFor="home-search">Search products, stores and services</label>
+              <Search aria-hidden="true" />
               <input
                 id="home-search"
+                name="q"
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Search products, stores and services"
-                className="h-12 min-w-0 flex-1 rounded-lg border border-border bg-surface px-4 text-sm text-text-primary outline-none placeholder:text-text-tertiary focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
-              <button type="submit" aria-label="Search" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary-hover">
-                <Search className="h-5 w-5" />
-              </button>
+              <button type="submit">Search</button>
             </form>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/marketplace/products" className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover">Explore products <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              <Link href="/marketplace/services" className="inline-flex h-11 items-center rounded-lg border border-border bg-surface px-5 text-sm font-semibold text-text-primary transition-colors hover:bg-muted">Find a service</Link>
+            <div className="home-hero-actions">
+              <Link href="/marketplace/products" className="home-button home-button--primary">Start exploring <ArrowRight aria-hidden="true" /></Link>
+              <Link href="/vendor/onboard" className="home-button home-button--quiet">Sell on Kamba</Link>
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-text-secondary">
-              <span className="inline-flex items-center gap-2"><Package className="h-4 w-4 text-primary" /> Products from local stores</span>
-              <span className="inline-flex items-center gap-2"><Wrench className="h-4 w-4 text-primary" /> Services and bookings</span>
+            <div className="home-proof-row" aria-label="Kamba marketplace benefits">
+              <span><span className="home-proof-dot home-proof-dot--green" /> Local discovery</span>
+              <span><span className="home-proof-dot home-proof-dot--gold" /> Pickup where supported</span>
+              <span><span className="home-proof-dot home-proof-dot--ink" /> Clear order updates</span>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Link href="/marketplace/stores" className="group flex min-h-52 flex-col justify-between rounded-2xl bg-primary p-5 text-white transition-transform hover:-translate-y-1">
-              <Store className="h-7 w-7" />
-              <div><p className="text-xs font-medium text-white/70">DISCOVER LOCAL</p><h2 className="mt-2 text-2xl font-semibold text-white">Shops around you</h2><span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold">Browse stores <ArrowRight className="h-4 w-4" /></span></div>
-            </Link>
-            <Link href="/marketplace/services" className="mt-8 flex min-h-52 flex-col justify-between rounded-2xl bg-gold-soft p-5 text-text-primary transition-transform hover:-translate-y-1">
-              <Wrench className="h-7 w-7 text-primary" />
-              <div><p className="text-xs font-semibold text-text-secondary">GET THINGS DONE</p><h2 className="mt-2 text-2xl font-semibold">People who can help</h2><span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">Explore services <ArrowRight className="h-4 w-4" /></span></div>
-            </Link>
-            <div className="col-span-2 flex items-center justify-between rounded-2xl border border-border bg-background px-5 py-4">
-              <div><p className="text-sm font-semibold text-text-primary">Have something to sell or offer?</p><p className="text-xs text-text-secondary">Bring your shop or service to Kamba.</p></div>
-              <div className="flex shrink-0 flex-col items-end gap-2">
-                <Link href="/vendor/onboard" className="text-sm font-semibold text-primary hover:underline">Become a vendor</Link>
-                <Link href="/sell-online-in-nigeria" className="text-xs text-text-secondary underline underline-offset-4 hover:text-primary">Selling on WhatsApp? Read this guide</Link>
+
+          <div className="home-hero-feature home-hero-slideshow motion-enter-up" role="region" aria-roledescription="carousel" aria-label="Kamba discovery stories">
+            <div className="home-feature-label"><Sparkles aria-hidden="true" /> Kamba discovery</div>
+            <div className="home-slideshow-stage" aria-live="polite">
+              {heroSlides.map((slide, index) => (
+                <div key={slide.src} className={`home-slide ${index === activeSlide ? 'is-active' : ''}`} aria-hidden={index !== activeSlide}>
+                  <img src={slide.src} alt={slide.alt} />
+                  <div className="home-slide-overlay" />
+                  <div className="home-slide-copy">
+                    <span className="home-feature-kicker">{slide.kicker}</span>
+                    <strong>{slide.title}</strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="home-slideshow-bottom">
+              <div className="home-feature-note"><span>{String(activeSlide + 1).padStart(2, '0')}</span><span>Local commerce, with a human feel.</span></div>
+              <div className="home-slideshow-controls" aria-label="Slideshow controls">
+                <button type="button" aria-label="Previous slide" onClick={() => setActiveSlide((activeSlide - 1 + heroSlides.length) % heroSlides.length)}><ArrowLeft aria-hidden="true" /></button>
+                <button type="button" aria-label={slideshowPaused ? 'Play slideshow' : 'Pause slideshow'} onClick={() => setSlideshowPaused((paused) => !paused)}>{slideshowPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}</button>
+                <button type="button" aria-label="Next slide" onClick={() => setActiveSlide((activeSlide + 1) % heroSlides.length)}><ArrowRight aria-hidden="true" /></button>
               </div>
+            </div>
+            <div className="home-slideshow-dots" role="tablist" aria-label="Choose discovery story">
+              {heroSlides.map((slide, index) => (
+                <button key={slide.src} type="button" role="tab" aria-selected={index === activeSlide} aria-label={`Show story ${index + 1}`} className={index === activeSlide ? 'is-active' : ''} onClick={() => setActiveSlide(index)} />
+              ))}
             </div>
           </div>
         </div>
       </section>
 
+      <section className="container home-quick-links" aria-labelledby="quick-links-title">
+        <div className="home-section-heading">
+          <div>
+            <p className="home-kicker">Start here</p>
+            <h2 id="quick-links-title">What are you looking for?</h2>
+          </div>
+          <p>Browse at your pace. You can explore first and sign in only when you are ready to buy or book.</p>
+        </div>
+        <div className="home-quick-grid">
+          {quickLinks.map(({ href, label, detail, icon: Icon }, index) => (
+            <Link key={href} href={href} className={`home-quick-card home-quick-card--${index + 1}`}>
+              <span className="home-quick-icon"><Icon aria-hidden="true" /></span>
+              <span className="home-quick-copy"><strong>{label}</strong><span>{detail}</span></span>
+              <ArrowRight className="home-quick-arrow" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <StoreShowcase />
+
+      <section className="container home-sell-banner" aria-labelledby="sell-title">
+        <div>
+          <p className="home-kicker">For student entrepreneurs</p>
+          <h2 id="sell-title">Your next customer may be closer than you think.</h2>
+          <p>Set up your business, list what you offer and manage orders in one practical workspace.</p>
+        </div>
+        <Link href="/vendor/onboard" className="home-button home-button--dark">Build your Kamba presence <ArrowRight aria-hidden="true" /></Link>
+      </section>
     </div>
   )
 }
