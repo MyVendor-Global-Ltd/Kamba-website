@@ -78,7 +78,7 @@ async function resizeBrandImage(file: File): Promise<File> {
     bitmap.close()
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.88))
     if (!blob || blob.type !== 'image/webp') return file
-    const baseName = file.name.replace(/\\.[^.]+$/, '') || 'kamba-image'
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'kamba-image'
     return new File([blob], baseName + '.webp', { type: 'image/webp', lastModified: Date.now() })
   } catch {
     return file
@@ -104,9 +104,11 @@ function BusinessLocationMap({ lat, lng, zoom = 15, onChange }: { lat: number; l
   const mapRef = useRef<LeafletMap | null>(null)
   const markerRef = useRef<LeafletMarker | null>(null)
   const onChangeRef = useRef(onChange)
+  const [mapError, setMapError] = useState('')
   onChangeRef.current = onChange
   useEffect(() => {
     let active = true
+    setMapError('')
     void loadLeaflet().then(() => {
       if (!active || !elementRef.current || !window.L) return
       const L = window.L
@@ -118,11 +120,11 @@ function BusinessLocationMap({ lat, lng, zoom = 15, onChange }: { lat: number; l
         marker.on('dragend', () => { const point = marker.getLatLng(); onChangeRef.current(point.lat, point.lng) })
         mapRef.current = map; markerRef.current = marker; window.setTimeout(() => map.invalidateSize(), 100)
       } else { markerRef.current?.setLatLng(position); mapRef.current.setView(position, zoom); window.setTimeout(() => mapRef.current?.invalidateSize(), 100) }
-    }).catch(() => undefined)
+    }).catch(() => { if (active) setMapError('The interactive map could not load. You can still save the address and try again later.') })
     return () => { active = false }
   }, [lat, lng, zoom])
   useEffect(() => () => { mapRef.current?.remove(); mapRef.current = null; markerRef.current = null }, [])
-  return <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface"><div ref={elementRef} className="h-64 w-full sm:h-72" aria-label="Map. Drag the pin to adjust your business location." /><p className="border-t border-border px-3 py-2 text-xs leading-5 text-text-secondary">Drag the pin to fine-tune the location. The adjusted coordinates will be saved with your business listing.</p></div>
+  return <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface"><div ref={elementRef} className="h-64 w-full sm:h-72" aria-label="Map. Drag the pin to adjust your business location." />{mapError && <p role="status" className="border-t border-border px-3 py-2 text-xs leading-5 text-text-secondary">{mapError}</p>}<p className="border-t border-border px-3 py-2 text-xs leading-5 text-text-secondary">Drag the pin to fine-tune the location. The adjusted coordinates will be saved with your business listing.</p></div>
 }
 const BUSINESS_CATEGORIES = ["Electronics & Gadgets","Fashion & Clothing","Beauty & Personal Care","Food & Groceries","Home & Living","Health & Wellness","Books & Stationery","Sports & Fitness","Automotive","Home Services","Repairs & Maintenance","Professional Services","Education & Tutoring","Events & Photography","Repairs","Photography","Cleaning","Other"]
 
