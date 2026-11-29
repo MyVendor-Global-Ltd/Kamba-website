@@ -211,20 +211,30 @@ export default function VendorOrdersPage() {
     }
     setConfirmingHandover(orderId)
     try {
-      const result = await apiJson<{ payment_status: string; message?: string }>(
+      const result = await apiJson<{ payment_status?: string; message?: string }>(
         `/commerce/vendor/orders/${encodeURIComponent(orderId)}/delivery/confirm`,
         { method: 'POST', body: JSON.stringify({ code: handoverCode }) },
       )
-      setOrders((previous) => previous.map((order) => order.id === orderId
-        ? { ...order, status: 'delivered', payment_status: result.payment_status || 'released' }
-        : order))
       setHandoverCode('')
+      // Reload the authoritative order and payment state instead of assuming that
+      // code verification means the provider has already completed the payout.
+      await loadOrders()
+      const paymentStatus = result.payment_status
       addToast({
         type: 'success',
-        title: result.payment_status === 'released' ? 'Payment released' : 'Code verified',
-        message: result.message || 'The handover code was verified.',
+        title: paymentStatus === 'released'
+          ? 'Payment released'
+          : paymentStatus === 'releasing'
+            ? 'Payment release pending'
+            : 'Handover verified',
+        message: result.message || (
+          paymentStatus === 'released'
+            ? 'The payment provider confirmed the vendor payout.'
+            : paymentStatus === 'releasing'
+              ? 'The handover code was verified. The provider is still processing the payout.'
+              : 'The handover code was verified. The latest payment state is shown on the order.'
+        ),
       })
-      void loadOrders()
     } catch (err) {
       addToast({ type: 'error', title: 'Could not confirm handover', message: err instanceof Error ? err.message : 'Please try again.' })
     } finally {
