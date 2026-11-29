@@ -99,7 +99,7 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
       .catch(() => { if (active) setRelatedProducts([]) })
       .finally(() => { if (active) setRelatedLoading(false) })
     return () => { active = false }
-  }, [product?.id, product?.store_slug, product?.store_id, product?.category])
+  }, [product?.id, product?.store_slug, product?.store_id, product?.category, product?.name])
 
   useEffect(() => {
     if (!product?.category) {
