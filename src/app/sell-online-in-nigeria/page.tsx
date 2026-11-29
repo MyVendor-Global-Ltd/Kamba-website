@@ -95,7 +95,7 @@ export default function SellOnlineInNigeriaPage() {
 
         <div className="mt-9 flex flex-wrap gap-3">
           <Link href="/vendor/onboard" className="inline-flex h-12 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Create your Kamba store</Link>
-          <Link href="/marketplace/stores" className="inline-flex h-12 items-center rounded-lg border border-border px-6 text-sm font-semibold hover:bg-muted">Explore local stores</Link>
+          <Link href="/store" className="inline-flex h-12 items-center rounded-lg border border-border px-6 text-sm font-semibold hover:bg-muted">Explore local stores</Link>
         </div>
 
         <section className="mt-16 border-t border-border pt-10">

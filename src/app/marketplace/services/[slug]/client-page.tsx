@@ -511,7 +511,7 @@ export default function ServiceDetailPage({ initialService }: { initialService?:
         <div className="kvist-service-discovery-links">
           {service.category && <Link href={'/marketplace/services?category=' + encodeURIComponent(service.category)}>{service.category}<ArrowUpRight className="h-4 w-4"/></Link>}
           <Link href="/marketplace/services">Explore all services <ArrowUpRight className="h-4 w-4"/></Link>
-          <Link href="/marketplace/stores">Explore local stores <ArrowUpRight className="h-4 w-4"/></Link>
+          <Link href="/store">Explore local stores <ArrowUpRight className="h-4 w-4"/></Link>
         </div>
       </section>
     </div>

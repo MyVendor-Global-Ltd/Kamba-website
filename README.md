@@ -61,7 +61,7 @@ For testing on a physical Android device, use the development computer's LAN IP 
 
 | Area | Routes |
 | --- | --- |
-| Discovery | `/`, `/marketplace`, `/marketplace/products`, `/marketplace/services`, `/marketplace/stores`, `/marketplace/category/[slug]`, `/search` |
+| Discovery | `/`, `/marketplace`, `/marketplace/products`, `/marketplace/services`, `/store`, `/marketplace/category/[slug]`, `/search` |
 | Product/store/service details | `/marketplace/products/[id]`, `/store/[slug]`, `/marketplace/services/[slug]` |
 | Buyer | `/cart`, `/checkout`, `/checkout/payment`, `/orders`, `/orders/[id]`, `/orders/[id]/track`, `/orders/[id]/pickup`, `/service-requests`, `/account` |
 | Authentication | `/auth/login`, `/auth/register`, `/auth/forgot-password`, OTP and profile steps |

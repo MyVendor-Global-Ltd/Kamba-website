@@ -158,7 +158,7 @@ export default function StoreDetailPage({ initialStore, initialProducts }: { ini
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">Kamba storefront</p>
         <h1 className="mt-5 font-display text-4xl font-semibold tracking-tight">This page is out of view.</h1>
         <p className="mt-4 text-sm leading-6 text-text-secondary">{error || 'This storefront is not available right now.'}</p>
-        <Link href="/marketplace/stores" className="mt-8 inline-flex items-center gap-2 border-b border-primary pb-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">Browse stores <ArrowUpRight className="h-4 w-4" /></Link>
+        <Link href="/store" className="mt-8 inline-flex items-center gap-2 border-b border-primary pb-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">Browse stores <ArrowUpRight className="h-4 w-4" /></Link>
       </div>
     </main>
   )
@@ -181,7 +181,7 @@ export default function StoreDetailPage({ initialStore, initialProducts }: { ini
         <div className="mx-auto grid w-full max-w-[1440px] min-w-0 grid-cols-1 lg:min-h-[650px] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
           <div className="flex min-w-0 flex-col px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:py-10 xl:px-16">
             <div className="flex min-w-0 items-center justify-between gap-4">
-              <Link href="/marketplace/stores" className="inline-flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-text-secondary hover:text-text-primary"><ArrowLeft className="h-4 w-4 shrink-0" /><span>All stores</span></Link>
+              <Link href="/store" className="inline-flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-text-secondary hover:text-text-primary"><ArrowLeft className="h-4 w-4 shrink-0" /><span>All stores</span></Link>
               <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">Kamba / Store</span>
             </div>
             <div className="mt-16 min-w-0 sm:mt-24 lg:my-auto lg:py-16">
@@ -280,7 +280,7 @@ export default function StoreDetailPage({ initialStore, initialProducts }: { ini
       <section className="w-full border-t border-border bg-background px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div className="min-w-0 max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Independent. Local. Yours to discover.</p><h2 className="mt-4 break-words font-display text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.05em] text-primary-strong">Find your next favourite, closer to home.</h2></div>
-          <Link href="/marketplace/stores" className="inline-flex shrink-0 items-center gap-3 border-b border-primary pb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Discover more stores <ArrowUpRight className="h-4 w-4" /></Link>
+          <Link href="/store" className="inline-flex shrink-0 items-center gap-3 border-b border-primary pb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Discover more stores <ArrowUpRight className="h-4 w-4" /></Link>
         </div>
       </section>
     </main>

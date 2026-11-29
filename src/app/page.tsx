@@ -64,7 +64,7 @@ export default function Home() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Link href="/marketplace/stores" className="group flex min-h-52 flex-col justify-between rounded-2xl bg-primary p-5 text-white transition-transform hover:-translate-y-1">
+            <Link href="/store" className="group flex min-h-52 flex-col justify-between rounded-2xl bg-primary p-5 text-white transition-transform hover:-translate-y-1">
               <Store className="h-7 w-7" />
               <div><p className="text-xs font-medium text-white/70">DISCOVER LOCAL</p><h2 className="mt-2 text-2xl font-semibold text-white">Shops around you</h2><span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold">Browse stores <ArrowRight className="h-4 w-4" /></span></div>
             </Link>

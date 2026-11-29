@@ -25,7 +25,7 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
   const params = useParams()
   const id = productId || (params?.id as string) || ''
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null)
-  const storefrontHref = storefrontSlug ? `/store/${encodeURIComponent(storefrontSlug)}` : product?.store_slug ? `/marketplace/stores/${encodeURIComponent(product.store_slug)}` : '/marketplace/stores'
+  const storefrontHref = storefrontSlug ? `/store/${encodeURIComponent(storefrontSlug)}` : product?.store_slug ? `/store/${encodeURIComponent(product.store_slug)}` : '/store'
   const [loading, setLoading] = useState(!initialProduct)
   const [error, setError] = useState('')
   const [selectedImage, setSelectedImage] = useState(0)
@@ -273,7 +273,7 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
             {recommendedProducts.slice(0, 4).map((item) => {
               const image = item.images?.[0] || item.image_url
-              const href = item.store_slug ? '/marketplace/stores/' + encodeURIComponent(item.store_slug) + '?product=' + encodeURIComponent(item.id) : '/marketplace/products/' + encodeURIComponent(item.id)
+              const href = item.store_slug ? '/store/' + encodeURIComponent(item.store_slug) + '?product=' + encodeURIComponent(item.id) : '/marketplace/products/' + encodeURIComponent(item.id)
               return <Link key={item.id} href={href} className="group min-w-0">
                 <div className="aspect-[4/5] overflow-hidden bg-[#E6E4DA]">{image ? <img src={image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" /> : <div className="grid h-full place-items-center"><ShoppingBag /></div>}</div>
                 <div className="flex items-start justify-between gap-2 py-3"><h3 className="text-sm font-semibold leading-5">{item.name}</h3><strong className="shrink-0 text-sm">{formatKobo(item.price)}</strong></div>
