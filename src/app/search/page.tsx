@@ -426,7 +426,7 @@ function SearchPageContent() {
             )}
           </>
         ) : activeTab === 'stores' ? (
-          <StoreResults stores={results.stores.slice((pagination.page - 1) * pagination.pageSize, pagination.page * pagination.pageSize)} loading={loading} />
+          <StoreResults stores={results.stores.slice((pagination.page - 1) * pagination.pageSize, pagination.page * pagination.pageSize)} loading={loading} query={query} />
         ) : (
           <ServiceResults services={results.services.slice((pagination.page - 1) * pagination.pageSize, pagination.page * pagination.pageSize)} loading={loading} />
         )}
@@ -567,7 +567,7 @@ function ServiceSearchCard({ service }: { service: SearchService }) {
 }
 
 // Full Results Components
-function StoreResults({ stores, loading }: { stores: SearchStore[]; loading: boolean }) {
+function StoreResults({ stores, loading, query }: { stores: SearchStore[]; loading: boolean; query: string }) {
   if (loading && stores.length === 0) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -588,7 +588,7 @@ function StoreResults({ stores, loading }: { stores: SearchStore[]; loading: boo
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {stores.map((store) => <StoreSearchCard key={store.id} store={store} />)}
+      {stores.map((store) => <StoreSearchCard key={store.id} store={store} query={query} />)}
     </div>
   )
 }
