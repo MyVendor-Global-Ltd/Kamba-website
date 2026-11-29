@@ -49,7 +49,7 @@ export default async function BusinessStorefront({ params, searchParams }: Props
   const selectedProduct = query.product?.trim() || ''
   const isProductId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selectedProduct)
   if (isProductId) return <ProductDetailClientPage productId={selectedProduct} storefrontSlug={business.slug} />
-  const catalogueProducts = selectedProduct ? products.filter((product) => `${product.name} ${product.description || ''} ${product.category || ''} ${(product.tags || []).join(' ')}`.toLowerCase().includes(selectedProduct.toLowerCase())) : products
+  const catalogueProducts = selectedProduct ? products.filter((product) => `${product.name} ${product.description || ''} ${product.category || ''}`.toLowerCase().includes(selectedProduct.toLowerCase())) : products
   const hasProducts = Boolean(business.capabilities?.products && store)
   const hasServices = Boolean(business.capabilities?.services && service)
   const name = store?.store_name || business.name
@@ -75,5 +75,5 @@ export default async function BusinessStorefront({ params, searchParams }: Props
 }
 function ProductCard({ product, businessSlug }: { product: Product & { business_slug?: string }; businessSlug: string }) {
   const image = product.images?.[0] || product.image_url
-  return <Link href={`/store/${encodeURIComponent(businessSlug)}/product/${encodeURIComponent(product.id)}`} className="kvist-product-card"><div className="kvist-product-image" style={{ backgroundImage: image ? `url("${image}")` : undefined }}>{product.stock_quantity <= 0 && <span className="kvist-out-of-stock">Out of stock</span>}<span className="kvist-product-open"><MoveUpRight size={15}/></span></div><div className="kvist-product-card-meta"><span>{product.category || 'KAMBA FIND'}</span><span>{money(product.price)}</span></div><h4>{product.name}</h4><p>{product.description?.slice(0, 82) || 'Explore this piece and its available details.'}</p></Link>
+  return <Link href={`/store/${encodeURIComponent(businessSlug)}?product=${encodeURIComponent(product.id)}`} className="kvist-product-card"><div className="kvist-product-image" style={{ backgroundImage: image ? `url("${image}")` : undefined }}>{product.stock_quantity <= 0 && <span className="kvist-out-of-stock">Out of stock</span>}<span className="kvist-product-open"><MoveUpRight size={15}/></span></div><div className="kvist-product-card-meta"><span>{product.category || 'KAMBA FIND'}</span><span>{money(product.price)}</span></div><h4>{product.name}</h4><p>{product.description?.slice(0, 82) || 'Explore this piece and its available details.'}</p></Link>
 }
