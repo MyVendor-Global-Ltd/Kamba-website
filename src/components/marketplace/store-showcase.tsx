@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, MapPin, Package, Store as StoreIcon } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MapPin, Package } from 'lucide-react'
 import { apiJson } from '@/lib/api'
 import type { Product } from '@/types/commerce'
 import { formatKobo } from '@/lib/formatting'
