@@ -926,3 +926,17 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
 @media(prefers-reduced-motion:reduce) {
   .editorial-category,.editorial-image img,.store-directory-image img { transition:none!important; }
 }
+
+/* Product catalogue view: image-led 70/30 layout, matching the editorial storefront. */
+.kvist-product-page .product-editorial-image { height:clamp(420px,50svh,680px); border-radius:0; background:var(--surface-elevated); }
+.kvist-product-page .product-editorial-image>img { width:100%; height:100%; max-height:none; aspect-ratio:auto; object-fit:contain; }
+.kvist-product-page main>section:first-of-type { grid-template-columns:minmax(0,1.4fr) minmax(300px,.6fr); gap:clamp(1.5rem,3vw,3.5rem); }
+.kvist-product-page main>section:first-of-type>div:last-child { padding-top:0; }
+.kvist-product-page main>section:first-of-type>div:first-child .aspect-\[4\/5\] { aspect-ratio:auto; }
+.kvist-product-page .product-editorial-recommendations { background:var(--background); }
+.dark .kvist-product-page .product-editorial-image { background:var(--surface-elevated); }
+.dark .kvist-product-page .product-editorial-recommendations { background:var(--background); }
+@media(max-width:1023px) {
+  .kvist-product-page main>section:first-of-type { grid-template-columns:1fr; }
+  .kvist-product-page .product-editorial-image { height:min(68svh,620px); min-height:340px; }
+}
