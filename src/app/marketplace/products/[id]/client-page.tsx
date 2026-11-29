@@ -33,6 +33,7 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
   const [addingToCart, setAddingToCart] = useState(false)
   const [isSaved, setIsSaved] = useState(false)
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([])
+  const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([])
   const [relatedLoading, setRelatedLoading] = useState(false)
   const { addItem } = useCart()
   const { addToast } = useToast()
@@ -85,20 +86,37 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
     let active = true
     setRelatedLoading(true)
     apiJson<{ products: Product[] }>('/commerce/products', {
-      params: { store: product.store_slug || product.store_id, limit: 24, stock_status: 'in_stock' },
+      params: { store: product.store_slug || product.store_id, search: product.name, limit: 40, stock_status: 'in_stock' },
     })
       .then((data) => {
         if (!active) return
         const items = (data.products || [])
           .filter((item) => item.id !== product.id && item.is_active && item.stock_quantity > 0 && (item.in_stock ?? true))
-          .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
-          .slice(0, 8)
+          .sort((a, b) => Number(a.name.trim().toLowerCase() !== product.name.trim().toLowerCase()) - Number(b.name.trim().toLowerCase() !== product.name.trim().toLowerCase()))
+          .slice(0, 12)
         setRelatedProducts(items)
       })
       .catch(() => { if (active) setRelatedProducts([]) })
       .finally(() => { if (active) setRelatedLoading(false) })
     return () => { active = false }
   }, [product?.id, product?.store_slug, product?.store_id, product?.category])
+
+  useEffect(() => {
+    if (!product?.category) {
+      setRecommendedProducts([])
+      return
+    }
+    let active = true
+    apiJson<{ products: Product[] }>('/commerce/products', {
+      params: { category: product.category, limit: 24, stock_status: 'in_stock' },
+    }).then((data) => {
+      if (!active) return
+      setRecommendedProducts((data.products || [])
+        .filter((item) => item.id !== product.id && item.store_id !== product.store_id && item.stock_quantity > 0)
+        .slice(0, 8))
+    }).catch(() => { if (active) setRecommendedProducts([]) })
+    return () => { active = false }
+  }, [product?.id, product?.category, product?.store_id])
 
   const handleToggleWishlist = async () => {
     if (!product) return
@@ -185,9 +203,9 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
         </div>
       </div>
 
-      <section className="mx-auto grid max-w-[1600px] items-start gap-8 px-4 pb-14 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1.18fr)_minmax(360px,.82fr)] lg:gap-12 lg:px-12 lg:pb-24 lg:pt-10">
+      <section className="mx-auto grid max-w-[1600px] items-start gap-8 px-4 pb-14 pt-6 sm:px-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,.6fr)] lg:gap-12 lg:px-12 lg:pb-24 lg:pt-10">
         <div className="min-w-0">
-          <div className="relative overflow-hidden rounded-2xl bg-[#ECEDE8]">
+          <div className="product-editorial-image relative overflow-hidden bg-[#ECEDE8]">
             <div className="absolute left-5 top-5 z-10 flex flex-wrap items-center gap-2 sm:left-7 sm:top-7">
               {product.category && <span className="rounded-full border border-white/70 bg-[#F7F7F3]/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-[#24543B] backdrop-blur">{product.category}</span>}
               {hasDiscount && <span className="rounded-full bg-[#315B42] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.13em] text-white">Save {discountPercent}%</span>}
@@ -221,13 +239,13 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
         <div className="mx-auto max-w-[1600px]">
           <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-9 sm:flex-row sm:items-end">
             <div>
-              <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.22em] text-[#8A7650]"><span className="h-px w-7 bg-[#B68B3B]" /> From the same store</p>
-              <h2 className="mt-3 max-w-2xl text-3xl font-medium leading-[1.04] tracking-[-.045em] text-[#173D2A] [font-family:Georgia,'Times_New_Roman',serif] sm:text-5xl">More to discover at {product.store_name || 'this store'}.</h2>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-[#56645A]">Still exploring? Take a look at other pieces from this seller. You might find the one that feels just right.</p>
+              <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.22em] text-[#8A7650]"><span className="h-px w-7 bg-[#B68B3B]" /> MORE OPTIONS</p>
+              <h2 className="mt-3 max-w-2xl text-3xl font-medium leading-[1.04] tracking-[-.045em] text-[#173D2A] [font-family:Georgia,'Times_New_Roman',serif] sm:text-5xl">More {product.name} to compare.</h2>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-[#56645A]">Different listings, colours or variations from this store, all in one place.</p>
             </div>
-            <Link href={storefrontHref} className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#BFC5B9] px-5 text-[10px] font-bold uppercase tracking-[.12em] text-[#24543B] transition hover:bg-[#E8F0E9] sm:self-auto">View all from this store <ChevronRight className="h-4 w-4" /></Link>
+            <Link href={storefrontHref + "?product=" + encodeURIComponent(product.name)} className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#BFC5B9] px-5 text-[10px] font-bold uppercase tracking-[.12em] text-[#24543B] transition hover:bg-[#E8F0E9] sm:self-auto">See all matches <ChevronRight className="h-4 w-4" /></Link>
           </div>
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0">
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible lg:px-0">
             {relatedProducts.map((item, index) => {
               const image = item.images?.[0] || item.image_url
               return <article key={item.id} className="group w-[68%] shrink-0 snap-start sm:w-[42%] lg:w-auto">
@@ -241,6 +259,24 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
                   </div>
                 </Link>
               </article>
+            })}
+          </div>
+        </div>
+      </section>}
+      {recommendedProducts.length > 0 && <section className="product-editorial-recommendations border-t border-[#DCD9CE] bg-[#F7F7F3] px-4 py-10 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <div className="mx-auto max-w-[1600px]">
+          <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#8A7650]">A LITTLE MORE TO EXPLORE</p>
+          <h2 className="mt-3 text-3xl font-medium leading-[1.04] tracking-[-.045em] text-[#173D2A] [font-family:Georgia,'Times_New_Roman',serif] sm:text-5xl">You may also like.</h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#56645A]">A few more finds from other local stores in this collection.</p>
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {recommendedProducts.slice(0, 4).map((item) => {
+              const image = item.images?.[0] || item.image_url
+              const href = item.store_slug ? '/marketplace/stores/' + encodeURIComponent(item.store_slug) + '?product=' + encodeURIComponent(item.id) : '/marketplace/products/' + encodeURIComponent(item.id)
+              return <Link key={item.id} href={href} className="group min-w-0">
+                <div className="aspect-[4/5] overflow-hidden bg-[#E6E4DA]">{image ? <img src={image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" /> : <div className="grid h-full place-items-center"><ShoppingBag /></div>}</div>
+                <div className="flex items-start justify-between gap-2 py-3"><h3 className="text-sm font-semibold leading-5">{item.name}</h3><strong className="shrink-0 text-sm">{formatKobo(item.price)}</strong></div>
+                {item.store_name && <p className="text-xs text-[#7D897F]">{item.store_name}</p>}
+              </Link>
             })}
           </div>
         </div>
