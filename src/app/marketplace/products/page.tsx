@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { apiJson } from '@/lib/api'
+import type { Product } from '@/types/commerce'
 import { isMockMode } from '@/lib/mock-api'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
