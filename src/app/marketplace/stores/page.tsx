@@ -60,7 +60,7 @@ export default function StoresPage() {
       const storeCategory = (store.category || '').toLowerCase()
       const matchesCategory = category === 'All' || storeCategory === category.toLowerCase()
       const matchesQuery = !term || [store.name, store.store_name, store.description, store.category, store.city, store.state].some((value) => value?.toLowerCase().includes(term))
-      const matchesNearby = !nearbyOnly || typeof store.distance_km === 'number'
+      const matchesNearby = !nearbyOnly || !coords || typeof store.distance_km === 'number'
       return matchesCategory && matchesQuery && matchesNearby
     }).sort((a, b) => nearbyOnly ? (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity) : 0)
   }, [stores, category, query, nearbyOnly])
