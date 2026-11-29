@@ -131,16 +131,16 @@
 /* Kamba-branded independent storefront: preserve the editorial layout, use the actual site system. */
 .kvist-storefront { --kv-bg:var(--background); --kv-paper:var(--surface); --kv-ink:var(--text-primary); --kv-muted:var(--text-secondary); --kv-line:var(--border); background:var(--background); color:var(--text-primary); font-family:var(--font-ui); }
 .kvist-storefront .kvist-store-nav,.kvist-storefront .kvist-hero-copy,.kvist-storefront .kvist-about-copy { background:var(--surface); color:var(--text-primary); border:1px solid var(--border); box-shadow:none; }
-.kvist-storefront .kvist-wordmark,.kvist-storefront .kvist-hero-copy h1,.kvist-storefront .kvist-section-heading h2,.kvist-storefront .kvist-about-copy h2,.kvist-storefront .kvist-service-copy h3 { color:var(--text-primary); font-family:var(--font-display); }
+.kvist-storefront .kvist-wordmark,.kvist-storefront .kvist-hero-copy h1,.kvist-mobile-storefront .kvist-section-heading h2,.kvist-storefront .kvist-about-copy h2,.kvist-storefront .kvist-service-copy h3 { color:var(--text-primary); font-family:var(--font-display); }
 .kvist-storefront .kvist-hero-copy h1 { font-size:clamp(2.8rem,6vw,5.6rem); line-height:.96; letter-spacing:-.07em; }
 .kvist-storefront .kvist-hero-description,.kvist-storefront .kvist-about-copy>p:not(.kvist-kicker),.kvist-storefront .kvist-service-copy>p:not(.kvist-kicker) { color:var(--text-secondary); font-size:14px; line-height:1.8; }
 .kvist-storefront .kvist-kicker { color:var(--primary); font-family:var(--font-ui); } .kvist-storefront .kvist-kicker span { color:var(--gold); }
 .kvist-storefront .kvist-dark-button { background:var(--primary); color:var(--primary-foreground); } .kvist-storefront .kvist-dark-button:hover { background:var(--primary-hover); }
-.kvist-storefront .kvist-light-button,.kvist-storefront .kvist-category-pills a { border-color:var(--border); color:var(--text-primary); }
-.kvist-storefront .kvist-light-button:hover,.kvist-storefront .kvist-category-pills a:hover { border-color:var(--gold); background:var(--gold-soft); color:var(--primary-strong); } .kvist-storefront .kvist-category-pills a span { color:var(--primary); }
+.kvist-storefront .kvist-light-button,.kvist-mobile-storefront .kvist-category-pills a { border-color:var(--border); color:var(--text-primary); }
+.kvist-storefront .kvist-light-button:hover,.kvist-mobile-storefront .kvist-category-pills a:hover { border-color:var(--gold); background:var(--gold-soft); color:var(--primary-strong); } .kvist-mobile-storefront .kvist-category-pills a span { color:var(--primary); }
 .kvist-storefront .kvist-service-section { background:var(--surface); border:1px solid var(--border); } .kvist-storefront .kvist-map-frame { background:var(--primary-soft); } .kvist-storefront .kvist-map-frame iframe { filter:saturate(.8) contrast(.98); }
-.kvist-storefront .kvist-product-card { color:var(--text-primary); } .kvist-storefront .kvist-product-image { background-color:var(--surface-raised,var(--muted)); border-radius:12px; }
-.kvist-storefront .kvist-product-card-meta,.kvist-storefront .kvist-product-card p,.kvist-storefront .kvist-section-heading>span { color:var(--text-secondary); } .kvist-storefront .kvist-product-card h4 { color:var(--text-primary); font-family:var(--font-ui); font-size:14px; font-weight:650; }
+.kvist-mobile-storefront .kvist-product-card { color:var(--text-primary); } .kvist-mobile-storefront .kvist-product-image { background-color:var(--surface-raised,var(--muted)); border-radius:12px; }
+.kvist-mobile-storefront .kvist-product-card-meta,.kvist-mobile-storefront .kvist-product-card p,.kvist-mobile-storefront .kvist-section-heading>span { color:var(--text-secondary); } .kvist-mobile-storefront .kvist-product-card h4 { color:var(--text-primary); font-family:var(--font-ui); font-size:14px; font-weight:650; }
 .kvist-business-overview { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; margin:0 auto 28px; max-width:1440px; border-block:1px solid var(--border); }
 .kvist-business-stat { display:flex; min-width:0; flex-direction:column; gap:6px; padding:22px clamp(12px,2vw,28px); border-right:1px solid var(--border); } .kvist-business-stat:last-child { border-right:0; }
 .kvist-business-stat strong { color:var(--primary-strong); font-family:var(--font-display); font-size:clamp(1.35rem,2.5vw,2rem); font-weight:650; letter-spacing:-.05em; line-height:1; } .kvist-business-stat span { color:var(--text-secondary); font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
@@ -161,9 +161,9 @@
 
 .kvist-storefront .kvist-store-nav nav a,.kvist-storefront .kvist-nav-actions>a { color:var(--text-secondary); font-family:var(--font-ui); }
 .kvist-storefront .kvist-bag { background:var(--primary)!important; color:var(--primary-foreground)!important; }
-.kvist-storefront .kvist-hero-copy h1 em,.kvist-storefront .kvist-section-heading h2 em,.kvist-storefront .kvist-about-copy h2 em { color:var(--gold); }
+.kvist-storefront .kvist-hero-copy h1 em,.kvist-mobile-storefront .kvist-section-heading h2 em,.kvist-storefront .kvist-about-copy h2 em { color:var(--gold); }
 .kvist-storefront .kvist-hero-meta,.kvist-storefront .kvist-location,.kvist-storefront .kvist-collection-heading span,.kvist-storefront .kvist-store-endline { color:var(--text-secondary)!important; }
-.kvist-storefront .kvist-product-card-meta span:first-child { color:var(--primary); }
+.kvist-mobile-storefront .kvist-product-card-meta span:first-child { color:var(--primary); }
 .kvist-storefront .kvist-map-placeholder { color:var(--text-secondary); }
 .kvist-storefront .kvist-product-collection { border-color:var(--border); }
 
@@ -191,8 +191,8 @@
 
 .kamba-dashboard-editorial { background:radial-gradient(ellipse at 8% 0%,var(--primary-soft) 0,transparent 26%),radial-gradient(ellipse at 96% 14%,var(--gold-soft) 0,transparent 23%); }
 
-/* Stitch-inspired business storefront profile — built on Kamba's live data and design tokens. */
-.kvist-storefront{max-width:1600px;margin-inline:auto;padding:12px clamp(12px,2.4vw,36px) 44px}
+/* Mobile-only Stitch storefront. Desktop keeps the established editorial storefront. */
+.kvist-mobile-storefront{max-width:600px;margin-inline:auto;padding:8px 10px 82px}
 .kvist-stitch-nav{position:sticky;top:8px;z-index:35;grid-template-columns:1fr auto 1fr;height:60px;padding-inline:clamp(14px,2vw,24px);border:1px solid var(--border);box-shadow:0 5px 22px rgba(25,43,31,.045);backdrop-filter:blur(16px)}
 .kvist-stitch-brand{display:flex;align-items:center;gap:13px;min-width:0}
 .kvist-stitch-brand>span{padding-left:13px;border-left:1px solid var(--border);color:var(--text-secondary);font-size:12px}
@@ -228,17 +228,68 @@
 .kvist-stitch-intro .kvist-kicker{margin:0 0 5px}
 .kvist-stitch-intro p:last-child{max-width:850px;margin:0;color:var(--text-secondary);font-size:12px;line-height:1.7}
 .kvist-stitch-intro-mark{color:var(--gold);font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:-.1em}
-.kvist-storefront .kvist-section{padding-top:clamp(35px,5vw,64px)}
-.kvist-storefront .kvist-category-pills{position:sticky;top:78px;z-index:25;flex-wrap:nowrap;overflow-x:auto;margin-inline:0;padding:9px 0 12px;background:var(--background);scrollbar-width:none}
-.kvist-storefront .kvist-category-pills::-webkit-scrollbar{display:none}
-.kvist-storefront .kvist-category-pills a{flex:none;padding:9px 14px;background:var(--surface);font-size:11px}
-.kvist-storefront .kvist-category-pills a:hover{border-color:var(--primary);background:var(--primary-soft)}
-.kvist-storefront .kvist-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.5vw,20px)}
-.kvist-storefront .kvist-product-image{aspect-ratio:1/1.08;border-radius:15px}
-.kvist-storefront .kvist-product-card-meta{font-size:10px}
-.kvist-storefront .kvist-product-card h4{font-size:14px}
-.kvist-storefront .kvist-product-card p{font-size:11px}
-.kvist-storefront .kvist-about-section{margin-top:40px}
-@media(max-width:900px){.kvist-stitch-profile-main{grid-template-columns:88px minmax(0,1fr);align-items:end;gap:14px}.kvist-stitch-avatar{width:88px;height:88px}.kvist-stitch-profile-cta{grid-column:2;grid-row:2;padding:0}.kvist-stitch-meta,.kvist-stitch-stats,.kvist-stitch-intro{margin-left:102px}.kvist-stitch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.kvist-storefront .kvist-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.kvist-storefront{padding:8px 9px 30px}.kvist-stitch-nav{position:sticky;top:4px;height:52px;grid-template-columns:1fr auto;gap:8px;padding:0 12px}.kvist-stitch-brand{gap:8px}.kvist-stitch-brand>span{padding-left:8px}.kvist-stitch-nav .kvist-nav-actions{gap:9px}.kvist-stitch-nav .kvist-nav-actions>a:first-child{display:none}.kvist-stitch-nav .kvist-bag{padding:9px 13px}.kvist-stitch-cover{height:190px;margin-top:8px;border-radius:16px}.kvist-stitch-cover .kvist-store-logo{top:12px;left:12px;width:46px;height:46px}.kvist-stitch-cover-label{left:12px;bottom:12px;padding:7px 10px;font-size:9px}.kvist-stitch-profile-main{grid-template-columns:72px minmax(0,1fr);gap:11px;margin-top:-28px}.kvist-stitch-avatar{width:72px;height:72px;border-width:4px;font-size:22px}.kvist-stitch-verified{width:23px;height:23px}.kvist-stitch-title{padding-bottom:2px}.kvist-stitch-title .kvist-kicker{font-size:8px}.kvist-stitch-title h1{font-size:clamp(1.25rem,6vw,1.8rem)}.kvist-stitch-title>p:last-child{font-size:11px}.kvist-stitch-profile-cta{grid-column:1/-1;grid-row:auto;margin-left:83px;gap:7px}.kvist-stitch-profile-cta .kvist-dark-button,.kvist-stitch-profile-cta .kvist-light-button{min-height:37px;padding-inline:13px;font-size:10px}.kvist-stitch-meta,.kvist-stitch-stats,.kvist-stitch-intro{margin-left:0}.kvist-stitch-meta{margin-top:13px;font-size:10px}.kvist-stitch-stats{gap:7px;margin-top:10px}.kvist-stitch-stats>div{min-height:60px;padding:10px 11px;border-radius:12px}.kvist-stitch-stats strong{font-size:17px}.kvist-stitch-stats span{font-size:9px}.kvist-stitch-intro{margin-top:10px;padding:12px 13px}.kvist-stitch-intro p:last-child{font-size:11px}.kvist-stitch-intro-mark{font-size:26px}.kvist-storefront .kvist-section{padding-top:34px}.kvist-storefront .kvist-section-heading h2{font-size:2.45rem}.kvist-storefront .kvist-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.kvist-storefront .kvist-product-image{border-radius:12px}.kvist-storefront .kvist-product-card h4{font-size:13px}.kvist-storefront .kvist-product-card p{font-size:10px}.kvist-storefront .kvist-category-pills{top:60px}.kvist-storefront .kvist-about-section{margin-top:24px}}
+.kvist-mobile-storefront .kvist-section{padding-top:clamp(35px,5vw,64px)}
+.kvist-mobile-storefront .kvist-category-pills{position:sticky;top:78px;z-index:25;flex-wrap:nowrap;overflow-x:auto;margin-inline:0;padding:9px 0 12px;background:var(--background);scrollbar-width:none}
+.kvist-mobile-storefront .kvist-category-pills::-webkit-scrollbar{display:none}
+.kvist-mobile-storefront .kvist-category-pills a{flex:none;padding:9px 14px;background:var(--surface);font-size:11px}
+.kvist-mobile-storefront .kvist-category-pills a:hover{border-color:var(--primary);background:var(--primary-soft)}
+.kvist-mobile-storefront .kvist-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.5vw,20px)}
+.kvist-mobile-storefront .kvist-product-image{aspect-ratio:1/1.08;border-radius:15px}
+.kvist-mobile-storefront .kvist-product-card-meta{font-size:10px}
+.kvist-mobile-storefront .kvist-product-card h4{font-size:14px}
+.kvist-mobile-storefront .kvist-product-card p{font-size:11px}
+.kvist-mobile-storefront .kvist-about-section{margin-top:40px}
+@media(max-width:900px){.kvist-stitch-profile-main{grid-template-columns:88px minmax(0,1fr);align-items:end;gap:14px}.kvist-stitch-avatar{width:88px;height:88px}.kvist-stitch-profile-cta{grid-column:2;grid-row:2;padding:0}.kvist-stitch-meta,.kvist-stitch-stats,.kvist-stitch-intro{margin-left:102px}.kvist-stitch-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.kvist-mobile-storefront .kvist-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kvist-storefront{padding:8px 9px 30px}.kvist-stitch-nav{position:sticky;top:4px;height:52px;grid-template-columns:1fr auto;gap:8px;padding:0 12px}.kvist-stitch-brand{gap:8px}.kvist-stitch-brand>span{padding-left:8px}.kvist-stitch-nav .kvist-nav-actions{gap:9px}.kvist-stitch-nav .kvist-nav-actions>a:first-child{display:none}.kvist-stitch-nav .kvist-bag{padding:9px 13px}.kvist-stitch-cover{height:190px;margin-top:8px;border-radius:16px}.kvist-stitch-cover .kvist-store-logo{top:12px;left:12px;width:46px;height:46px}.kvist-stitch-cover-label{left:12px;bottom:12px;padding:7px 10px;font-size:9px}.kvist-stitch-profile-main{grid-template-columns:72px minmax(0,1fr);gap:11px;margin-top:-28px}.kvist-stitch-avatar{width:72px;height:72px;border-width:4px;font-size:22px}.kvist-stitch-verified{width:23px;height:23px}.kvist-stitch-title{padding-bottom:2px}.kvist-stitch-title .kvist-kicker{font-size:8px}.kvist-stitch-title h1{font-size:clamp(1.25rem,6vw,1.8rem)}.kvist-stitch-title>p:last-child{font-size:11px}.kvist-stitch-profile-cta{grid-column:1/-1;grid-row:auto;margin-left:83px;gap:7px}.kvist-stitch-profile-cta .kvist-dark-button,.kvist-stitch-profile-cta .kvist-light-button{min-height:37px;padding-inline:13px;font-size:10px}.kvist-stitch-meta,.kvist-stitch-stats,.kvist-stitch-intro{margin-left:0}.kvist-stitch-meta{margin-top:13px;font-size:10px}.kvist-stitch-stats{gap:7px;margin-top:10px}.kvist-stitch-stats>div{min-height:60px;padding:10px 11px;border-radius:12px}.kvist-stitch-stats strong{font-size:17px}.kvist-stitch-stats span{font-size:9px}.kvist-stitch-intro{margin-top:10px;padding:12px 13px}.kvist-stitch-intro p:last-child{font-size:11px}.kvist-stitch-intro-mark{font-size:26px}.kvist-mobile-storefront .kvist-section{padding-top:34px}.kvist-mobile-storefront .kvist-section-heading h2{font-size:2.45rem}.kvist-mobile-storefront .kvist-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.kvist-mobile-storefront .kvist-product-image{border-radius:12px}.kvist-mobile-storefront .kvist-product-card h4{font-size:13px}.kvist-mobile-storefront .kvist-product-card p{font-size:10px}.kvist-mobile-storefront .kvist-category-pills{top:60px}.kvist-mobile-storefront .kvist-about-section{margin-top:24px}}
 @media(prefers-reduced-motion:reduce){.kvist-stitch-cover,.kvist-stitch-avatar,.kvist-stitch-profile *{scroll-behavior:auto}}
+
+
+/* Mobile storefront is a dedicated layout; desktop retains the previous storefront. */
+.kvist-mobile-storefront{color:var(--text-primary);font-family:var(--font-ui);background:var(--background)}
+.kvist-mobile-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 12px;background:color-mix(in srgb,var(--background) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.kvist-mobile-back{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;color:var(--text-primary);text-decoration:none;font-size:21px}
+.kvist-mobile-top-actions{display:flex;align-items:center;gap:14px}.kvist-mobile-top-actions a{color:var(--text-primary);font-size:12px;text-decoration:none;font-weight:650}
+.kvist-mobile-cover{position:relative;height:205px;margin-top:9px;overflow:hidden;border-radius:16px;background:var(--primary-soft)}
+.kvist-mobile-cover .kvist-hero-visual{position:absolute;inset:0;height:100%;min-height:0;border-radius:0}.kvist-mobile-cover .kvist-store-slide{object-fit:cover}
+.kvist-mobile-cover-shade{position:absolute;inset:30% 0 0;background:linear-gradient(0deg,rgba(12,34,22,.52),transparent);pointer-events:none}
+.kvist-mobile-cover-tag{position:absolute;left:12px;bottom:12px;padding:7px 10px;border-radius:8px;background:rgba(255,253,248,.94);color:var(--primary-strong);font-size:10px;font-weight:750}
+.kvist-mobile-profile{padding:16px 3px 0}
+.kvist-mobile-identity{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:12px}
+.kvist-mobile-avatar{display:grid;width:68px;height:68px;place-items:center;overflow:hidden;border:3px solid var(--background);border-radius:50%;background:var(--gold-soft);color:var(--primary);font-family:var(--font-display);font-size:22px;font-weight:750}
+.kvist-mobile-avatar img{width:100%;height:100%;object-fit:cover}.kvist-mobile-identity .kvist-kicker{margin:0 0 4px;font-size:8px}
+.kvist-mobile-identity h1{margin:0;font-family:var(--font-display);font-size:clamp(21px,6vw,28px);line-height:1.08;letter-spacing:-.055em}
+.kvist-mobile-identity>div:last-child>p:last-child{margin:5px 0 0;color:var(--text-secondary);font-size:11px;line-height:1.45}
+.kvist-mobile-location{display:flex;align-items:center;gap:6px;margin:12px 0 0;color:var(--text-secondary);font-size:11px}
+.kvist-mobile-actions{display:flex;gap:8px;margin:14px 0 0 80px}.kvist-mobile-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;font-size:11px;text-decoration:none}
+.kvist-mobile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.kvist-mobile-stats>div{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.kvist-mobile-stats strong{color:var(--primary);font-family:var(--font-display);font-size:19px;line-height:1}
+.kvist-mobile-stats span{color:var(--text-secondary);font-size:9px}
+.kvist-mobile-about{margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.kvist-mobile-about .kvist-kicker{margin:0 0 6px}.kvist-mobile-about>p:last-child{margin:0;color:var(--text-secondary);font-size:11px;line-height:1.65}
+.kvist-mobile-section,.kvist-mobile-service,.kvist-mobile-map-section{padding:34px 2px 0}
+.kvist-mobile-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:15px}
+.kvist-mobile-section-heading .kvist-kicker{margin:0 0 7px}.kvist-mobile-section-heading h2,.kvist-mobile-map-section h2{margin:0;font-family:var(--font-display);font-size:34px;line-height:.98;letter-spacing:-.065em;color:var(--text-primary)}
+.kvist-mobile-section-heading h2 em,.kvist-mobile-map-section h2 em{color:var(--gold);font-style:normal}
+.kvist-mobile-section-heading>span{color:var(--text-secondary);font-size:10px;white-space:nowrap}
+.kvist-mobile-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}.kvist-mobile-categories::-webkit-scrollbar{display:none}
+.kvist-mobile-categories a{flex:none;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-primary);font-size:10px;text-decoration:none}
+.kvist-mobile-collection{margin-top:15px}.kvist-mobile-collection-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kvist-mobile-collection-heading h3{margin:0;font-size:15px;letter-spacing:-.03em}.kvist-mobile-collection-heading span{color:var(--text-secondary);font-size:10px}
+.kvist-mobile-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.kvist-mobile-product-grid .kvist-product-image{aspect-ratio:1/1.08;border-radius:11px;background-size:cover;background-position:center}
+.kvist-mobile-product-grid .kvist-product-card-meta{display:flex;justify-content:space-between;gap:5px;margin-top:8px;color:var(--text-secondary);font-size:9px}
+.kvist-mobile-product-grid .kvist-product-card h4{margin:5px 0 0;color:var(--text-primary);font-size:12px;font-weight:650}
+.kvist-mobile-product-grid .kvist-product-card p{margin:4px 0 0;color:var(--text-secondary);font-size:10px;line-height:1.45}
+.kvist-mobile-service article{overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.kvist-mobile-service-image{height:155px;background-color:var(--primary-soft);background-position:center;background-size:cover}
+.kvist-mobile-service-copy{padding:15px}.kvist-mobile-service-copy .kvist-kicker{margin:0 0 6px}
+.kvist-mobile-service-copy h3{margin:0;font-size:19px;letter-spacing:-.04em}.kvist-mobile-service-copy>p:not(.kvist-kicker){color:var(--text-secondary);font-size:11px;line-height:1.6}
+.kvist-mobile-service-copy .kvist-dark-button{display:inline-flex;align-items:center;gap:7px;padding:11px 14px;font-size:11px;text-decoration:none}
+.kvist-mobile-map-section{display:grid;gap:14px;padding-bottom:18px}.kvist-mobile-map-section .kvist-kicker{margin:0 0 7px}
+.kvist-mobile-map-section iframe{width:100%;height:190px;border:0;border-radius:13px;background:var(--surface)}
+.kvist-mobile-map-placeholder{display:grid;min-height:120px;place-items:center;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text-secondary);font-size:12px}
+.kvist-mobile-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:45;display:flex;justify-content:space-around;gap:8px;padding:12px 8px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:color-mix(in srgb,var(--background) 94%,transparent);backdrop-filter:blur(16px)}
+.kvist-mobile-bottom-nav a{color:var(--text-secondary);font-size:10px;font-weight:650;text-decoration:none}
+@media(min-width:601px){.kvist-mobile-storefront{display:none!important}}
+@media(max-width:600px){.kvist-desktop-storefront{display:none!important}}
