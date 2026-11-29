@@ -5,7 +5,7 @@
 - Branch: `redesign/kamba-complete-ui`
 - Website baseline: `ace3c40` — `Keep Stitch storefront reference mobile-only (#87)`
 - Backend contract baseline: `6abe948` — merged `independent-store-fulfilment-refunds`
-- Latest pushed commit: `07daa15` — `test: verify redesign homepage preview`
+- Latest pushed commit: `6b918bd` — `feat: redesign marketplace product listing`
 - Scope: website repository only. Backend checkout at `/home/ubuntu/Kamba-backend` is read-only reference material.
 
 ## Completed
