@@ -71,7 +71,7 @@ export default async function BusinessStorefront({ params, searchParams }: Props
   const selectedProduct = query.product?.trim() || ''
   const isProductId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selectedProduct)
   if (isProductId) return <ProductDetailClientPage productId={selectedProduct} storefrontSlug={business.slug} />
-  const queryTerms = selectedProduct.toLowerCase().split(/\\s+/).filter(Boolean)
+  const queryTerms = selectedProduct.toLowerCase().split(/\s+/).filter(Boolean)
   const catalogueProducts = selectedProduct ? products.filter((product) => {
     const searchable = (product.name + ' ' + (product.description || '') + ' ' + (product.category || '')).toLowerCase()
     return searchable.includes(selectedProduct.toLowerCase()) || queryTerms.every((term) => searchable.includes(term))
