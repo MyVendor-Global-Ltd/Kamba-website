@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { apiJson } from '@/lib/api'
+import type { Product } from '@/types/commerce'
 import { isMockMode } from '@/lib/mock-api'
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -28,8 +29,30 @@ export default function ProductsPage() {
   } = useProductSearch({ pageSize: 12 })
 
   const [categories, setCategories] = useState<string[]>([])
+  const [storefrontByStoreKey, setStorefrontByStoreKey] = useState<Map<string, string>>(new Map())
+
+  const productHref = (product: Product) => {
+    const item = product as Product & { store_id?: string; store_slug?: string; business_slug?: string }
+    const businessSlug = item.business_slug || storefrontByStoreKey.get(item.store_id || '') || storefrontByStoreKey.get(item.store_slug || '')
+    return businessSlug ? `/store/${encodeURIComponent(businessSlug)}?product=${encodeURIComponent(product.id)}` : `/marketplace/products/${encodeURIComponent(product.id)}`
+  }
 
   // Fetch categories on mount
+  useEffect(() => {
+    apiJson<{ stores: Array<{ id: string; slug: string; business_profiles?: { business_slug?: string | null } | null }> }>('/vendors/stores')
+      .then((data) => {
+        const map = new Map<string, string>()
+        for (const store of data.stores || []) {
+          const businessSlug = store.business_profiles?.business_slug
+          if (!businessSlug) continue
+          if (store.id) map.set(store.id, businessSlug)
+          if (store.slug) map.set(store.slug, businessSlug)
+        }
+        setStorefrontByStoreKey(map)
+      })
+      .catch(() => undefined)
+  }, [])
+
   useEffect(() => {
     apiJson<{ categories: Array<string | { category?: string }> }>('/marketplace/categories')
       .then((data) => setCategories(data.categories.map((item) => typeof item === 'string' ? item : item.category || '').filter(Boolean)))
@@ -145,7 +168,7 @@ export default function ProductsPage() {
                 </CardHeader>
                 <CardContent className="space-y-4 pb-2">
                   {product.image_url ? (
-                    <Link href={`/marketplace/products/${product.id}`}>
+                    <Link href={productHref(product)}>
                       <img
                         src={product.image_url}
                         alt={product.name}
