@@ -102,7 +102,7 @@ export default async function BusinessStorefront({ params, searchParams }: Props
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(schema) }} />
     <div className="kvist-mobile-storefront">
     <div className="kvist-mobile-topbar">
-      <Link href="/marketplace/stores" className="kvist-mobile-back" aria-label="Back to stores">←</Link>
+      <Link href="/store" className="kvist-mobile-back" aria-label="Back to stores">←</Link>
       <KambaLogo href="/" iconSize={29} className="kvist-store-brand" />
       <div className="kvist-mobile-top-actions"><Link href="/search" aria-label="Search Kamba">⌕</Link><Link href="/cart" aria-label="Shopping bag">Bag</Link></div>
     </div>
@@ -134,7 +134,7 @@ export default async function BusinessStorefront({ params, searchParams }: Props
     </section>}
     {hasServices && <section id="mobile-services" className="kvist-mobile-service"><div className="kvist-mobile-section-heading"><div><p className="kvist-kicker">NEED A SERVICE?</p><h2>Good work.<br/><em>Done with care.</em></h2></div></div><article><div className="kvist-mobile-service-image" style={{backgroundImage: service?.service_images?.[0] ? `url("${service.service_images[0]}")` : undefined}}/><div className="kvist-mobile-service-copy"><p className="kvist-kicker">{service?.category || "SERVICES"}</p><h3>{service?.service_title || service?.name || business.name}</h3><p>{service?.description || "Explore the services offered by this business."}</p><Link href={`/marketplace/services/${service?.slug || ""}`} className="kvist-dark-button">Explore service <ArrowRight size={15}/></Link></div></article></section>}
     <section id="mobile-about" className="kvist-mobile-map-section"><div><p className="kvist-kicker">FIND THE BUSINESS</p><h2>Know the<br/><em>area.</em></h2>{visibleLocation && <p className="kvist-mobile-location"><MapPin size={14}/>{visibleLocation}</p>}</div>{visibleLocation ? <iframe title={"Map showing " + business.name + " area"} src={`https://www.google.com/maps?q=${encodeURIComponent(visibleLocation)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/> : <div className="kvist-mobile-map-placeholder">Location details coming soon</div>}</section>
-    <nav className="kvist-mobile-bottom-nav" aria-label="Main navigation"><Link href="/">Home</Link><Link href="/search">Search</Link><Link href="/marketplace/stores">Stores</Link><Link href="/cart">Bag</Link></nav>
+    <nav className="kvist-mobile-bottom-nav" aria-label="Main navigation"><Link href="/">Home</Link><Link href="/search">Search</Link><Link href="/store">Stores</Link><Link href="/cart">Bag</Link></nav>
 
     </div>
     <div className="kvist-storefront kvist-desktop-storefront">
@@ -163,8 +163,8 @@ export default async function BusinessStorefront({ params, searchParams }: Props
     <section className="kvist-you-may-like" aria-label="You may also like">
       <div><p className="kvist-kicker">KEEP DISCOVERING</p><h2>You may also<br/><em>like these.</em></h2><p>Explore other collections and local businesses with things that complement what you found here.</p></div>
       <div className="kvist-you-may-like-links">
-        {(categories.length ? categories : [store?.category || 'Local finds']).slice(0, 5).map((category) => <Link key={category} href={'/marketplace/stores?category=' + encodeURIComponent(category)}>{category}<MoveUpRight size={15}/></Link>)}
-        <Link href="/marketplace/stores">Explore all stores <MoveUpRight size={15}/></Link>
+        {(categories.length ? categories : [store?.category || 'Local finds']).slice(0, 5).map((category) => <Link key={category} href={'/store?category=' + encodeURIComponent(category)}>{category}<MoveUpRight size={15}/></Link>)}
+        <Link href="/store">Explore all stores <MoveUpRight size={15}/></Link>
       </div>
     </section>
     <section id="about" className="kvist-about-section"><div className="kvist-about-copy"><p className="kvist-kicker">03 / FIND US</p><h2>Come by.<br/><em>Say hello.</em></h2><p>{business.name} is part of the Kamba local business community.</p>{visibleLocation && <p className="kvist-location"><MapPin size={16}/>{visibleLocation}</p>}</div><div className="kvist-map-frame">{visibleLocation ? <iframe title={`Map showing ${business.name} area`} src={`https://www.google.com/maps?q=${encodeURIComponent(visibleLocation)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/> : <div className="kvist-map-placeholder"><MapPin size={25}/><span>Location details coming soon</span></div>}</div></section>
