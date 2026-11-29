@@ -470,7 +470,7 @@ function StoreSearchCard({ store, query }: { store: SearchStore; query: string }
       </Link>
       <CardContent className="p-4 space-y-3">
         <div>
-          <Link href={`/store/${store.slug}`} className="font-semibold text-text-primary group-hover:text-coral transition-colors">{store.name}</Link>
+          <Link href={storefrontHref} className="font-semibold text-text-primary group-hover:text-coral transition-colors">{store.name}</Link>
           {store.category && <p className="text-xs text-text-tertiary mt-1">{store.category}</p>}
           {store.city && store.state && <p className="text-xs text-text-tertiary mt-1">{store.city}, {store.state}</p>}
           {typeof store.distance_km === 'number' && <p className="text-xs text-text-tertiary mt-1">{store.distance_km.toFixed(1)} km away</p>}
