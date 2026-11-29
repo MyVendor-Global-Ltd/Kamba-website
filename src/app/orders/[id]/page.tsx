@@ -157,12 +157,12 @@ export default function OrderDetailPage() {
       addToast({
         type: 'success',
         title: result.handover_code ? 'Handover code generated' : 'Receipt confirmed',
-        message: result.message || 'Your delivery confirmation has been recorded.',
+        message: result.message || 'Your receipt confirmation has been recorded.',
       })
     } catch (err) {
       addToast({
         type: 'error',
-        title: 'Could not confirm delivery',
+        title: 'Could not confirm receipt',
         message: err instanceof Error ? err.message : 'Please try again.',
       })
     } finally {
@@ -342,26 +342,26 @@ export default function OrderDetailPage() {
         </div>
       )}
 
-      {order.delivery_type === 'delivery' && order.payment_status === 'held' &&
+      {order.payment_status === 'held' &&
         ['shipped', 'delivered'].includes(order.status.toLowerCase()) && (
         <Card variant="outlined" className="border-primary/30">
           <CardHeader>
-            <CardTitle className="text-text-primary">Confirm your delivery</CardTitle>
+            <CardTitle className="text-text-primary">{order.delivery_type === 'pickup' ? 'Confirm pickup handover' : 'Confirm your delivery'}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {handoverCode ? (
               <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 text-center">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-text-secondary">Your handover code</p>
                 <p className="mt-2 font-mono text-4xl font-bold tracking-[0.3em] text-primary">{handoverCode}</p>
-                <p className="mt-3 text-sm leading-6 text-text-secondary">Show this code to the rider or read it to the vendor on the phone. The vendor has also received a copy in the Kamba order notifications. Wait for the vendor to confirm before accepting the package.</p>
+                <p className="mt-3 text-sm leading-6 text-text-secondary">Show this code to the vendor at the pickup point{order.delivery_type === 'delivery' ? ' or read it to the vendor on the phone while the rider is there' : ''}. The vendor has also received a copy in the Kamba order notifications. Only complete the handover after the vendor confirms the code.</p>
               </div>
             ) : order.buyer_confirmed_at ? (
               <p className="text-sm leading-6 text-text-secondary">You have confirmed receipt. Your vendor has the handover code in their Kamba order notifications. If you need to show it again, generate a fresh code below.</p>
             ) : (
-              <p className="text-sm leading-6 text-text-secondary">When the rider is with you and the package is ready to be handed over, confirm that you have received it to generate your handover code. The vendor will receive the same code and can confirm the handover to release payment immediately.</p>
+              <p className="text-sm leading-6 text-text-secondary">When you are physically receiving the order{order.delivery_type === 'pickup' ? ' from the vendor at the pickup point' : ' from the rider'}, confirm receipt to generate your handover code. The vendor receives the same code and enters it to confirm the handover and trigger immediate payment release.</p>
             )}
             <Button className="w-full sm:w-auto" onClick={() => void handleConfirmDelivery()} disabled={confirmingDelivery}>
-              {confirmingDelivery ? 'Generating code…' : order.buyer_confirmed_at ? 'Generate a new handover code' : 'Confirm delivery and generate code'}
+              {confirmingDelivery ? 'Generating code…' : order.buyer_confirmed_at ? 'Generate a new handover code' : order.delivery_type === 'pickup' ? 'Confirm pickup and generate code' : 'Confirm delivery and generate code'}
             </Button>
             <p className="text-xs leading-5 text-text-tertiary">If the vendor cannot confirm immediately, Kamba will automatically release the funds at midnight after your confirmation has been recorded.</p>
           </CardContent>
