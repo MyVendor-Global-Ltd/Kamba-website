@@ -19,11 +19,23 @@
 - Confirmed existing brand tokens: warm neutral background, Kamba green, Kamba gold, Space Grotesk and Plus Jakarta Sans.
 - Confirmed critical backend limits: backend-authoritative financial/order states, parent multi-store checkout, separate buyer/vendor handover actions, privacy boundaries, and prototype-only pickup UI.
 
+### 2. Design research
+
+- Interacted with the provided reference website in the isolated public browser, including the homepage, add-to-bag feedback, fixed navigation, category discovery, product tabs, lower trust sections and footer composition.
+- Recorded the findings and Kamba-specific implementation constraints in `docs/DESIGN_RESEARCH.md`.
+
+### 3. Shared public homepage checkpoint
+
+- Reworked `/` into an editorial marketplace entry point with real search, discovery links, vendor CTA and the existing live `StoreShowcase` component.
+- Added responsive hero, quick-discovery cards, motion-safe hover states and Kamba-token styling without adding new dependencies or changing API calls.
+- Preserved the existing authenticated redirect to `/marketplace`; public content now renders during auth hydration instead of returning a blank page.
+- Preserved the existing footer, legal routes, guest browsing and route architecture.
+
 ## Remaining checkpoints
 
-1. Design research and interaction notes for the reference experience.
-2. Design system and shared components.
-3. Homepage and navigation.
+1. Design system and shared components.
+2. Homepage and navigation refinement.
+3. Categories and storefronts.
 4. Categories and storefronts.
 5. Product details and interactions.
 6. Cart and checkout.
@@ -38,6 +50,9 @@
 
 - `docs/ROUTE_FEATURE_INVENTORY.md`
 - `docs/REDESIGN_PROGRESS.md`
+- `docs/DESIGN_RESEARCH.md`
+- `src/app/page.tsx`
+- `src/app/globals.css`
 
 ## Known constraints and bugs carried forward
 
@@ -54,8 +69,8 @@
 - Website and backend main commit verification.
 - Static route/component/API/style inventory.
 - Backend contract documentation review.
-- Browser/Playwright research: pending.
+- Reference browser interaction research completed; local preview verification was attempted in mock mode, while TypeScript and production build checks pass.
 
 ## Next recommended task
 
-Complete reference interaction research and capture the findings in `docs/DESIGN_RESEARCH.md`, then implement the shared design system without changing backend calls, URL paths or transactional behavior.
+Continue with shared public chrome and marketplace route surfaces, then verify the buyer discovery → product → cart journey in mock mode before moving into checkout and vendor workspaces.
