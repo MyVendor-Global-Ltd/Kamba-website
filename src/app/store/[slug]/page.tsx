@@ -56,7 +56,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { business, store } = data
   const description = (business.tagline || store?.description || `Explore ${business.name} on Kamba.`).slice(0, 300)
   const image = store?.store_image_url || store?.store_slideshow_images?.[0]
-  const url = `https://www.kamba.ng/store/${encodeURIComponent(slug)}`
+  const url = `https://www.kamba.ng/store/${encodeURIComponent(business.slug || slug)}`
   return { title: `${business.name} | Kamba`, description, alternates: { canonical: url }, openGraph: { type: 'website', title: business.name, description, url, siteName: 'Kamba', images: image ? [image] : [] } }
 }
 export default async function BusinessStorefront({ params, searchParams }: Props) {
