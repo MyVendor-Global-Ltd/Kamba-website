@@ -29,7 +29,7 @@ type PublicService = {
   users?: { username?: string; profile_picture_url?: string | null }
 }
 type PublicCategory = { category: string; product_count: number }
-type ShowcaseProduct = Product & { images?: string[]; store_slug?: string; business_slug?: string | null }
+type ShowcaseProduct = Product & { images?: string[]; store_slug?: string; store_id?: string; business_slug?: string | null }
 
 type ShowcaseCard =
   | { id: string; type: 'store'; title: string; href: string; image?: string; detail?: string }
@@ -121,7 +121,13 @@ export function StoreShowcase() {
       const normalizedProducts = products
         .filter((product) => product.is_available !== false && product.stock_quantity > 0)
         .map((product) => ({ ...product, image_url: product.images?.[0] || product.image_url }))
-      const businessSlugByStoreSlug = new Map(stores.filter((store) => store.slug && store.business_profiles?.business_slug).map((store) => [store.slug, store.business_profiles!.business_slug!]));
+      const businessSlugByStoreSlug = new Map<string, string>();
+      stores.forEach((store) => {
+        const businessSlug = store.business_profiles?.business_slug;
+        if (!businessSlug) return;
+        if (store.slug) businessSlugByStoreSlug.set(store.slug, businessSlug);
+        if (store.id) businessSlugByStoreSlug.set(store.id, businessSlug);
+      });
       const nextCards: ShowcaseCard[] = []
 
       stores
@@ -169,7 +175,7 @@ export function StoreShowcase() {
           id: product.id,
           type: 'product',
           title: product.name,
-          href: (product.business_slug || (product.store_slug ? businessSlugByStoreSlug.get(product.store_slug) : undefined)) ? '/store/' + encodeURIComponent(product.business_slug || businessSlugByStoreSlug.get(product.store_slug!)!) + '?product=' + encodeURIComponent(product.id) : '/marketplace/products/' + encodeURIComponent(product.id),
+          href: (product.business_slug || ((product.store_slug || product.store_id) ? businessSlugByStoreSlug.get(product.store_slug || product.store_id || '') : undefined)) ? '/store/' + encodeURIComponent(product.business_slug || businessSlugByStoreSlug.get(product.store_slug || product.store_id || '')!) + '?product=' + encodeURIComponent(product.id) : '/marketplace/products/' + encodeURIComponent(product.id),
           image: product.image_url,
           price: product.price,
         })
