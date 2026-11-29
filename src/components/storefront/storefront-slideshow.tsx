@@ -27,7 +27,6 @@ export function StorefrontSlideshow({ images, storeName, logoUrl, includeLogoSli
         const isLogoSlide = includeLogoSlide && Boolean(logoUrl) && index === slides.length - 1
         return <img key={image + '-' + index} src={image} alt={isLogoSlide ? storeName + ' logo' : storeName + ' — image ' + (index + 1)} aria-hidden={activeIndex !== index} loading={index === 0 ? 'eager' : 'lazy'} className={'kvist-store-slide ' + (isLogoSlide ? 'is-logo' : '') + (activeIndex === index ? ' is-active' : '')} />
       }) : <div className="kvist-store-slide-fallback" />}
-      )) : <div className="kvist-store-slide-fallback" />}
       <div className="kvist-store-slide-overlay" />
       {logoUrl && <div className="kvist-store-logo"><img src={logoUrl} alt={storeName + ' logo'} /></div>}
       <div className="kvist-hero-image-caption"><span>INSIDE {storeName.toUpperCase()}</span><span>{String(activeIndex + 1).padStart(2, '0')} / {String(Math.max(slides.length, 1)).padStart(2, '0')}</span></div>
