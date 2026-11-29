@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { ArrowDownRight, ArrowRight, MapPin, MoveUpRight } from 'lucide-react'
 import { getSeoBusiness, getSeoStore, getSeoStoreProducts, getSeoService, getSeoProduct } from '@/lib/seo-data'
 import { KambaLogo } from '@/components/layout/kamba-logo'
@@ -22,7 +22,14 @@ const money = (value: number) => new Intl.NumberFormat('en-NG', { style: 'curren
 const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
 async function load(slug: string) {
-  const raw = await getSeoBusiness(slug) as Business | null
+  let raw = await getSeoBusiness(slug) as Business | null
+  // Older marketplace links use the store slug. Resolve those links to the
+  // canonical business profile instead of returning a dead storefront page.
+  if (!raw) {
+    const legacyStore = await getSeoStore(slug) as { business_profiles?: { business_slug?: string | null } | null } | null
+    const businessSlug = legacyStore?.business_profiles?.business_slug
+    if (businessSlug) raw = await getSeoBusiness(businessSlug) as Business | null
+  }
   if (!raw) return null
   const [store, service] = await Promise.all([
     raw.store?.slug ? getSeoStore(raw.store.slug) : Promise.resolve(null),
@@ -49,7 +56,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { business, store } = data
   const description = (business.tagline || store?.description || `Explore ${business.name} on Kamba.`).slice(0, 300)
   const image = store?.store_image_url || store?.store_slideshow_images?.[0]
-  const url = `https://www.kamba.ng/store/${encodeURIComponent(slug)}`
+  const url = `https://www.kamba.ng/store/${encodeURIComponent(business.slug || slug)}`
   return { title: `${business.name} | Kamba`, description, alternates: { canonical: url }, openGraph: { type: 'website', title: business.name, description, url, siteName: 'Kamba', images: image ? [image] : [] } }
 }
 export default async function BusinessStorefront({ params, searchParams }: Props) {
@@ -57,6 +64,10 @@ export default async function BusinessStorefront({ params, searchParams }: Props
   const data = await load(slug)
   if (!data) notFound()
   const { business, store, service, products } = data
+  if (business.slug && business.slug !== slug) {
+    const suffix = query.product ? `?product=${encodeURIComponent(query.product)}` : ''
+    redirect(`/store/${encodeURIComponent(business.slug)}${suffix}`)
+  }
   const selectedProduct = query.product?.trim() || ''
   const isProductId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selectedProduct)
   if (isProductId) return <ProductDetailClientPage productId={selectedProduct} storefrontSlug={business.slug} />

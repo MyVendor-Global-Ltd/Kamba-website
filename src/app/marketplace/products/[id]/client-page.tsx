@@ -25,7 +25,7 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
   const params = useParams()
   const id = productId || (params?.id as string) || ''
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null)
-  const storefrontHref = storefrontSlug ? `/store/${encodeURIComponent(storefrontSlug)}` : product?.store_slug ? `/store/${encodeURIComponent(product.store_slug)}` : '/marketplace/stores'
+  const storefrontHref = storefrontSlug ? `/store/${encodeURIComponent(storefrontSlug)}` : product?.store_slug ? `/marketplace/stores/${encodeURIComponent(product.store_slug)}` : '/marketplace/stores'
   const [loading, setLoading] = useState(!initialProduct)
   const [error, setError] = useState('')
   const [selectedImage, setSelectedImage] = useState(0)
@@ -225,13 +225,13 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
               <h2 className="mt-3 max-w-2xl text-3xl font-medium leading-[1.04] tracking-[-.045em] text-[#173D2A] [font-family:Georgia,'Times_New_Roman',serif] sm:text-5xl">More to discover at {product.store_name || 'this store'}.</h2>
               <p className="mt-3 max-w-xl text-sm leading-6 text-[#56645A]">Still exploring? Take a look at other pieces from this seller. You might find the one that feels just right.</p>
             </div>
-            <Link href={'/store/' + (product.store_slug || product.store_id)} className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#BFC5B9] px-5 text-[10px] font-bold uppercase tracking-[.12em] text-[#24543B] transition hover:bg-[#E8F0E9] sm:self-auto">View all from this store <ChevronRight className="h-4 w-4" /></Link>
+            <Link href={storefrontHref} className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#BFC5B9] px-5 text-[10px] font-bold uppercase tracking-[.12em] text-[#24543B] transition hover:bg-[#E8F0E9] sm:self-auto">View all from this store <ChevronRight className="h-4 w-4" /></Link>
           </div>
           <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0">
             {relatedProducts.map((item, index) => {
               const image = item.images?.[0] || item.image_url
               return <article key={item.id} className="group w-[68%] shrink-0 snap-start sm:w-[42%] lg:w-auto">
-                <Link href={(storefrontSlug ? storefrontHref : '/store/' + (product.store_slug || product.store_id)) + '?product=' + encodeURIComponent(item.id)} className="block">
+                <Link href={storefrontHref + (storefrontHref.includes('?') ? '&' : '?') + 'product=' + encodeURIComponent(item.id)} className="block">
                   <div className="aspect-[4/5] overflow-hidden rounded-xl bg-[#E6E4DA]">
                     {image ? <img src={image} alt={item.name} loading={index < 2 ? 'eager' : 'lazy'} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" /> : <div className="grid h-full place-items-center text-[#24543B]/40"><ShoppingBag className="h-9 w-9" /></div>}
                   </div>

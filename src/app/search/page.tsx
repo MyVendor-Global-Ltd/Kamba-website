@@ -14,8 +14,9 @@ import { isMockMode } from '@/lib/mock-api'
 import { formatKobo } from '@/lib/formatting'
 import { StoreCardSkeleton, ServiceCardSkeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
-import { Search, X, Store, Briefcase, ChevronLeft, ChevronRight, Loader2, MapPin, LocateFixed } from 'lucide-react'
+import { Search, X, Store, Briefcase, ChevronLeft, ChevronRight, Loader2, MapPin, LocateFixed, Heart, ShoppingBag, ArrowUpRight } from 'lucide-react'
 import { useLocation } from '@/hooks/useLocation'
+import { useCart } from '@/hooks/useCart'
 import { ProductSearchShowcase } from '@/components/marketplace/product-search-showcase'
 
 type SearchStore = StoreProfile & { has_matching_products?: boolean; matching_products: Product[]; distance_km?: number; business_profiles?: { business_slug?: string | null } | null }
@@ -375,9 +376,17 @@ function SearchPageContent() {
                   <h2 className="text-xl font-bold font-display text-text-primary">Products</h2>
                   <span className="text-sm text-text-tertiary">{results.products.length} matches</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {results.products.slice(0, 6).map((product) => (
-                    <ProductSearchCard key={product.id} product={product} />
+                <SearchProductCatalog products={results.products} query={query} />
+              </section>
+            )}
+
+            {/jeans?|denim/i.test(query) && (
+              <section className="mb-12 rounded-[1.5rem] border border-[#E2E0D6] bg-[#F1F0E8] p-5 sm:p-7">
+                <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9A7A3D]">Explore another style</p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#1D3426] [font-family:Georgia,'Times_New_Roman',serif]">Still looking for the right fit?</h2>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {['Wide-leg jeans', 'Straight-leg jeans', 'Baggy jeans', 'Cargo jeans', 'Denim jackets'].map((suggestion) => (
+                    <Link key={suggestion} href={`/search?q=${encodeURIComponent(suggestion)}`} className="inline-flex h-10 items-center rounded-full border border-[#C9CFC5] bg-[#FFFDF8] px-4 text-xs font-semibold text-[#315B42] transition hover:border-[#315B42] hover:bg-[#E8F0E9]">{suggestion}<ArrowUpRight className="ml-2 h-3.5 w-3.5" /></Link>
                   ))}
                 </div>
               </section>
@@ -385,8 +394,9 @@ function SearchPageContent() {
 
             {results.stores.length > 0 && (
               <section className="mb-12">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-xl font-bold font-display text-text-primary">Stores</h2>
+                <div className="mb-6 flex flex-col gap-1">
+                  <h2 className="text-xl font-bold font-display text-text-primary">You might also like</h2>
+                  <p className="text-sm text-text-tertiary">More local stores carrying {query} and similar finds.</p>
                   <Button variant="ghost" size="sm" onClick={() => setActiveTab('stores')}>
                     View all <ChevronRight className="w-4 h-4 ml-1" />
                   </Button>
@@ -452,6 +462,97 @@ function SearchPageContent() {
   )
 }
 
+function SearchProductCatalog({ products, query }: { products: Product[]; query: string }) {
+  const featured = products[0]
+  const moreProducts = products.slice(1, 10)
+  const { addItem } = useCart()
+  const { toast } = useToast()
+  const [adding, setAdding] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  const addFeaturedToCart = async () => {
+    if (!featured) return
+    setAdding(true)
+    try {
+      await addItem({
+        product_id: featured.id,
+        quantity: 1,
+        name: featured.name,
+        price_kobo: featured.price,
+        store_id: featured.store_id || '',
+        image_url: featured.image_url || featured.images?.[0],
+      })
+      toast({ type: 'success', title: 'Added to bag', description: featured.name + ' has been added to your cart.' })
+    } catch {
+      toast({ type: 'error', title: 'Could not add item', description: 'Please try again or open the product page.' })
+    } finally {
+      setAdding(false)
+    }
+  }
+
+  const saveFeatured = async () => {
+    if (!featured) return
+    setSaving(true)
+    try {
+      await apiJson(`/marketplace/wishlist/${featured.id}`, { method: saved ? 'DELETE' : 'POST' })
+      setSaved(!saved)
+      toast({ type: 'success', title: saved ? 'Removed from saved items' : 'Saved for later', description: saved ? 'Item removed from your wishlist.' : 'Item added to your wishlist.' })
+    } catch {
+      toast({ type: 'error', title: 'Sign in to save this item', description: 'Open the product page to continue.' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (!featured) return null
+  const image = featured.images?.[0] || featured.image_url
+  const available = featured.is_active !== false && (featured.in_stock ?? featured.stock_quantity > 0)
+  return (
+    <div className="space-y-8">
+      <article className="grid overflow-hidden rounded-[1.6rem] border border-[#E2E0D6] bg-[#FFFDF8] shadow-[0_12px_40px_rgba(31,54,39,.06)] lg:grid-cols-[minmax(0,1.12fr)_minmax(340px,.88fr)]">
+        <Link href={`/marketplace/products/${featured.id}`} className="group relative flex min-h-[300px] items-center justify-center overflow-hidden bg-[#ECEDE5] p-5 sm:min-h-[440px] lg:min-h-[540px]" aria-label={`View ${featured.name}`}>
+          {image ? <img src={image} alt={featured.name} className="h-full max-h-[620px] w-full object-contain transition-transform duration-700 group-hover:scale-[1.025]" fetchPriority="high" /> : <div className="grid aspect-square w-full place-items-center text-[#315B42]/30"><ShoppingBag className="h-20 w-20" /></div>}
+          <span className="absolute left-5 top-5 rounded-full border border-white/70 bg-[#F7F7F3]/90 px-4 py-2 text-[10px] font-bold uppercase tracking-[.16em] text-[#315B42] backdrop-blur">{featured.category || 'Kamba find'}</span>
+          <span className="absolute bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#315B42] text-white shadow-lg transition group-hover:-translate-y-1"><ArrowUpRight className="h-5 w-5" /></span>
+        </Link>
+        <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-10">
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9A7A3D]">A match for “{query}”</p>
+          <p className="mt-5 text-[10px] font-semibold uppercase tracking-[.16em] text-[#68766A]">{available ? 'Available to order' : 'Currently unavailable'}</p>
+          <h3 className="mt-3 text-3xl font-semibold leading-[1.08] tracking-[-.045em] text-[#1D3426] sm:text-4xl [font-family:Georgia,'Times_New_Roman',serif]">{featured.name}</h3>
+          <p className="mt-5 text-2xl font-semibold tracking-tight text-[#315B42]">{formatKobo(featured.price)}</p>
+          {featured.description && <p className="mt-4 line-clamp-4 text-sm leading-6 text-[#68766A]">{featured.description}</p>}
+          <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-[#68766A]">
+            {featured.store_name && <span className="rounded-full border border-[#DCD9CE] px-3 py-2">Sold by {featured.store_name}</span>}
+            {typeof featured.stock_quantity === 'number' && <span className="rounded-full border border-[#DCD9CE] px-3 py-2">{available ? `${featured.stock_quantity} available` : 'Out of stock'}</span>}
+          </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" onClick={addFeaturedToCart} disabled={!available || adding} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#315B42] px-6 text-xs font-semibold text-white transition hover:bg-[#244832] disabled:opacity-45 sm:flex-none sm:min-w-[180px]"><ShoppingBag className="h-4 w-4" />{adding ? 'Adding…' : 'Add to bag'}</button>
+            <button type="button" onClick={saveFeatured} disabled={saving} aria-pressed={saved} className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#C9CFC5] px-5 text-xs font-semibold text-[#315B42] transition hover:bg-[#E8F0E9] disabled:opacity-50"><Heart className={`h-4 w-4 ${saved ? 'fill-current text-[#A94338]' : ''}`} />{saving ? 'Saving…' : saved ? 'Saved' : 'Save'}</button>
+          </div>
+          <Link href={`/marketplace/products/${featured.id}`} className="mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-[#315B42] hover:text-[#9A7A3D]">View product details <ArrowUpRight className="h-4 w-4" /></Link>
+        </div>
+      </article>
+      {moreProducts.length > 0 && <section aria-label={`More ${query} products`}>
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9A7A3D]">Keep looking</p><h3 className="mt-1 text-xl font-semibold tracking-tight text-[#1D3426] [font-family:Georgia,'Times_New_Roman',serif]">More {query} to explore</h3></div>
+          <span className="text-xs text-[#68766A]">{products.length} matches</span>
+        </div>
+        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
+          {moreProducts.map((product) => {
+            const productImage = product.images?.[0] || product.image_url
+            return <Link key={product.id} href={`/marketplace/products/${product.id}`} className="group w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-[23%]">
+              <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-[#ECEDE5]"><img src={productImage || '/placeholder-product.jpg'} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" /></div>
+              <div className="flex items-start justify-between gap-2 py-3"><h4 className="min-w-0 text-sm font-semibold leading-5 text-[#1D3426]">{product.name}</h4><span className="shrink-0 text-sm font-semibold text-[#315B42]">{formatKobo(product.price)}</span></div>
+              {product.store_name && <p className="text-xs text-[#7B867B]">{product.store_name}</p>}
+            </Link>
+          })}
+        </div>
+      </section>}
+    </div>
+  )
+}
+
 // Product matches are previews inside vendor cards; they never link directly to checkout.
 function StoreSearchCard({ store, query }: { store: SearchStore; query: string }) {
   const imageUrl = store.logo_url || '/placeholder-store.jpg'
@@ -490,36 +591,9 @@ function StoreSearchCard({ store, query }: { store: SearchStore; query: string }
         ) : (
           <p className="text-sm text-text-tertiary line-clamp-2">{store.description || 'Explore this local store and its catalogue.'}</p>
         )}
-        <Link href={`/store/${store.slug}`} className="inline-flex items-center text-sm font-medium text-coral hover:underline">
+        <Link href={storefrontHref} className="inline-flex items-center text-sm font-medium text-coral hover:underline">
           Explore store <ChevronRight className="w-4 h-4 ml-1" />
         </Link>
-      </CardContent>
-    </Card>
-  )
-}
-
-function ProductSearchCard({ product }: { product: Product }) {
-  const imageUrl = product.images?.[0] || product.image_url || '/placeholder-product.jpg'
-  const available = product.is_available !== false && product.in_stock !== false && product.stock_quantity > 0
-
-  return (
-    <Card variant="elevated" className="h-full group">
-      <Link href={`/marketplace/products/${product.id}`} className="block">
-        <div className="aspect-[4/3] overflow-hidden rounded-t-xl bg-ink-raised/30">
-          <img src={imageUrl} alt={product.name} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" loading="lazy" />
-        </div>
-      </Link>
-      <CardContent className="p-4 space-y-2">
-        <Link href={`/marketplace/products/${product.id}`} className="font-semibold text-text-primary group-hover:text-coral transition-colors line-clamp-2">
-          {product.name}
-        </Link>
-        {product.store_name && <p className="text-xs text-text-tertiary">{product.store_name}</p>}
-        <p className="text-sm font-semibold text-text-primary">{formatKobo(product.price)}</p>
-        {typeof product.stock_quantity === 'number' && (
-          <p className="text-xs text-text-tertiary">
-            {available ? 'In stock' : 'Out of stock'}
-          </p>
-        )}
       </CardContent>
     </Card>
   )
