@@ -10,13 +10,15 @@ import { apiJson } from '@/lib/api'
 import type { Store } from '@/types/vendor'
 import { StoreCardSkeleton } from '@/components/ui/skeleton'
 
+type MarketplaceStore = Store & { business_profiles?: { business_slug?: string | null } | null }
+
 export default function StoresPage() {
-  const [stores, setStores] = useState<Store[]>([])
+  const [stores, setStores] = useState<MarketplaceStore[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    apiJson<{ stores: Array<Store & { store_name?: string; location_text?: string; vendor_profiles?: { is_verified?: boolean; verification_tier?: string } }> }>('/vendors/stores')
+    apiJson<{ stores: Array<MarketplaceStore & { store_name?: string; location_text?: string; vendor_profiles?: { is_verified?: boolean; verification_tier?: string } }> }>('/vendors/stores')
       .then((data) => {
         setStores((data.stores || []).map((store) => {
           const tier = store.vendor_profiles?.verification_tier
@@ -94,7 +96,7 @@ export default function StoresPage() {
               )}
             </CardContent>
             <CardFooter className="pt-0">
-              <Link href={`/store/${store.slug}`}>
+              <Link href={store.business_profiles?.business_slug ? `/store/${encodeURIComponent(store.business_profiles.business_slug)}` : `/marketplace/stores/${encodeURIComponent(store.slug)}`}>
                 <Button variant="outline" className="w-full group-hover:border-coral group-hover:text-coral transition-colors">
                   View store
                   <svg className="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
