@@ -28,7 +28,7 @@ function StoreProduct({ product, index, businessSlug }: { product: Product; inde
   const image = product.images?.[0] || product.image_url
   return (
     <article className="group min-w-0">
-      <Link href={businessSlug ? '/store/' + encodeURIComponent(businessSlug) + '/product/' + encodeURIComponent(product.id) : '/marketplace/products/' + encodeURIComponent(product.id)} className="block min-w-0">
+      <Link href={businessSlug ? '/store/' + encodeURIComponent(businessSlug) + '?product=' + encodeURIComponent(product.id) : '/marketplace/products/' + encodeURIComponent(product.id)} className="block min-w-0">
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-muted">
           {image ? <img src={image} alt={product.name} loading={index < 3 ? 'eager' : 'lazy'} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]" /> : <div className="grid h-full w-full place-items-center bg-primary-soft text-primary"><Package className="h-9 w-9 opacity-70" /></div>}
           <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-sm bg-background/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-primary-strong">{product.category || 'From the collection'}</span>
