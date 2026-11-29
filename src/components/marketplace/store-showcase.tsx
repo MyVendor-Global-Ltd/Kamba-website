@@ -27,7 +27,7 @@ type PublicService = {
   business_profiles?: { service_area_text?: string }
 }
 type ShowcaseProduct = Product & { images?: string[]; store_slug?: string; store_id?: string; business_slug?: string | null }
-type Category = { category: string; product_count: number }
+type Category = { category: string; store_count: number }
 type StoreCard = { id: string; name: string; href: string; image?: string; category?: string; location?: string }
 type ProductCard = { id: string; name: string; href: string; image?: string; price: number; store?: string }
 type ServiceCard = { id: string; name: string; href: string; image?: string; category?: string; location?: string }
@@ -52,17 +52,15 @@ export function StoreShowcase() {
   useEffect(() => {
     let cancelled = false
     async function loadCatalog() {
-      const [storesResult, servicesResult, productsResult, categoriesResult] = await Promise.allSettled([
+      const [storesResult, servicesResult, productsResult] = await Promise.allSettled([
         apiJson<{ stores: PublicStore[] }>('/vendors/stores', { params: { page: 1, limit: 12 } }),
         apiJson<{ services: PublicService[] }>('/vendors/services', { params: { page: 1, limit: 8 } }),
         apiJson<{ products: ShowcaseProduct[] }>('/commerce/products', { params: { limit: 16, offset: 0, stock_status: 'in_stock' } }),
-        apiJson<{ categories: Category[] }>('/marketplace/categories'),
       ])
       if (cancelled) return
       const rawStores = storesResult.status === 'fulfilled' ? storesResult.value.stores || [] : []
       const rawProducts = productsResult.status === 'fulfilled' ? productsResult.value.products || [] : []
       const rawServices = servicesResult.status === 'fulfilled' ? servicesResult.value.services || [] : []
-      const rawCategories = categoriesResult.status === 'fulfilled' ? categoriesResult.value.categories || [] : []
       const slugByStore = new Map<string, string>()
       rawStores.forEach((store) => {
         const businessSlug = store.business_profiles?.business_slug
@@ -71,6 +69,15 @@ export function StoreShowcase() {
           slugByStore.set(store.id, businessSlug)
         }
       })
+      const categoryCounts = new Map<string, number>()
+      rawStores.forEach((store) => {
+        const category = store.category?.trim()
+        if (category) categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1)
+      })
+      setCategories(Array.from(categoryCounts.entries())
+        .map(([category, store_count]) => ({ category, store_count }))
+        .sort((a, b) => b.store_count - a.store_count)
+        .slice(0, 8))
       setStores(rawStores.filter((store) => store.slug).slice(0, 8).map((store) => ({
         id: store.id,
         name: store.store_name || 'Local store',
@@ -126,7 +133,7 @@ export function StoreShowcase() {
         <div className="editorial-category-grid">
           {categories.slice(0, 4).map((category, index) => (
             <Link key={category.category} href={'/marketplace/stores?category=' + encodeURIComponent(category.category)} className={'editorial-category editorial-category--' + index}>
-              <span className="editorial-category-count">{String(category.product_count || 0).padStart(2, '0')} LISTED</span>
+              <span className="editorial-category-count">{String(category.store_count || 0).padStart(2, '0')} STORES</span>
               <span className="editorial-category-name">{category.category}</span>
               <ArrowUpRight className="editorial-category-arrow" size={18} />
             </Link>
