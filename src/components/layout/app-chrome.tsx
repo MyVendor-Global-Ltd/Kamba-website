@@ -36,6 +36,25 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   )
 
   useEffect(() => {
+    let idleTimer: ReturnType<typeof setTimeout> | undefined
+
+    const markScrolling = () => {
+      document.documentElement.classList.add('is-genie-scrolling')
+      if (idleTimer) clearTimeout(idleTimer)
+      idleTimer = setTimeout(() => {
+        document.documentElement.classList.remove('is-genie-scrolling')
+      }, 150)
+    }
+
+    window.addEventListener('scroll', markScrolling, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', markScrolling)
+      if (idleTimer) clearTimeout(idleTimer)
+      document.documentElement.classList.remove('is-genie-scrolling')
+    }
+  }, [])
+
+  useEffect(() => {
     const revealSelector = '[data-scroll-reveal], .app-main section, .app-main article'
 
     const observeRevealElements = (scope: ParentNode) => {
