@@ -13,7 +13,7 @@ import { useAuth } from '@/context/AuthContext'
 import { enableWebPush, disableWebPush } from '@/lib/firebase-messaging'
 import NotificationContacts from '@/components/account/NotificationContacts'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { User, MapPin, CreditCard, Settings, Package, Bell, Edit, ChevronRight, ChevronDown, ChevronUp, Save, X, LayoutDashboard, ShoppingBag, Activity, Store, ArrowUpRight } from 'lucide-react'
+import { User, MapPin, CreditCard, Settings, Package, Bell, Edit, ChevronRight, ChevronDown, ChevronUp, Save, X, LayoutDashboard, ShoppingBag, Activity, Store, ArrowUpRight, Truck } from 'lucide-react'
 
 interface UserProfile {
   id: string
@@ -331,6 +331,15 @@ export default function AccountPage() {
                   <CardContent className="flex items-center gap-4 p-5">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary"><Bell className="h-5 w-5" /></span>
                     <span><span className="block text-sm text-text-secondary">Notifications</span><strong className="text-base text-text-primary">Open inbox</strong></span>
+                    <ChevronRight className="ml-auto h-5 w-5 text-text-tertiary" />
+                  </CardContent>
+                </Card>
+              </Link>
+              <Link replace href="/delivery" className="group">
+                <Card variant="elevated" className="h-full transition-colors group-hover:border-primary/40">
+                  <CardContent className="flex items-center gap-4 p-5">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary"><Truck className="h-5 w-5" /></span>
+                    <span><span className="block text-sm text-text-secondary">Kamba delivery network</span><strong className="text-base text-text-primary">Provider workspace</strong></span>
                     <ChevronRight className="ml-auto h-5 w-5 text-text-tertiary" />
                   </CardContent>
                 </Card>
