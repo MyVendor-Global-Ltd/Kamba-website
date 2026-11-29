@@ -112,7 +112,7 @@ export default async function BusinessStorefront({ params, searchParams }: Props
     </section>
     <section className="kvist-stitch-profile" aria-label={name + " store profile"}>
       <div className="kvist-stitch-profile-main">
-        <div className="kvist-stitch-avatar">{store?.store_logo_url ? <img src={store.store_logo_url} alt={name + " logo"} /> : <span>{name.split(/\s+/).slice(0,2).map((part) => part[0]).join('').toUpperCase()}</span>}{business.is_verified && <span className="kvist-stitch-verified" title="Kamba verified"><span>✓</span></span>}</div>
+        <div className="kvist-stitch-avatar">{store?.store_logo_url ? <img src={store.store_logo_url} alt={name + " logo"} /> : <span>{name.split(/\s+/).slice(0,2).map((part: string) => part[0]).join('').toUpperCase()}</span>}{business.is_verified && <span className="kvist-stitch-verified" title="Kamba verified"><span>✓</span></span>}</div>
         <div className="kvist-stitch-title"><p className="kvist-kicker">WELCOME TO THE STORE</p><h1>{name}</h1><p>{business.tagline || store?.description || 'Discover what this local business has to offer.'}</p></div>
         <div className="kvist-stitch-profile-cta">{hasProducts && <a href="#products" className="kvist-dark-button">Shop products <ArrowDownRight size={16}/></a>}{hasServices && <a href="#services" className="kvist-light-button">View services <ArrowRight size={15}/></a>}</div>
       </div>
