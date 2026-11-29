@@ -33,8 +33,8 @@ export function Header() {
       <div className="container mx-auto">
         <div className="flex h-[68px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <KambaLogo iconSize={42} href={state.isAuthenticated ? '/search' : '/'} />
-            <span className="hidden h-6 w-px bg-border sm:block" />
+            <KambaLogo iconSize={isRootPage ? 56 : 42} href={state.isAuthenticated ? '/search' : '/'} />
+            {!isRootPage && <span className="hidden h-6 w-px bg-border sm:block" />}
             {!isRootPage && <span className="hidden text-sm font-medium text-text-secondary sm:block">Marketplace</span>}
             {isMockMode && <span className="hidden rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-text-primary md:inline-flex">Prototype</span>}
           </div>
@@ -58,7 +58,6 @@ export function Header() {
                 <UserRound className="h-5 w-5" />
               </Link>
             )}
-
 
             {!state.isLoading && !isVendor && (
               <Link href="/vendor/onboard" className="hidden rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover md:inline-flex">

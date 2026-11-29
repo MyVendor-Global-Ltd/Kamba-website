@@ -18,7 +18,7 @@ import { Search, X, Store, Briefcase, ChevronLeft, ChevronRight, Loader2, MapPin
 import { useLocation } from '@/hooks/useLocation'
 import { ProductSearchShowcase } from '@/components/marketplace/product-search-showcase'
 
-type SearchStore = StoreProfile & { has_matching_products?: boolean; matching_products: Product[]; distance_km?: number }
+type SearchStore = StoreProfile & { has_matching_products?: boolean; matching_products: Product[]; distance_km?: number; business_profiles?: { business_slug?: string | null } | null }
 type SearchService = ServiceProfile & { distance_km?: number }
 
 interface SearchResult {
@@ -393,7 +393,7 @@ function SearchPageContent() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {results.stores.slice(0, 6).map((store) => (
-                    <StoreSearchCard key={store.id} store={store} />
+                    <StoreSearchCard key={store.id} store={store} query={query} />
                   ))}
                 </div>
               </section>
@@ -426,7 +426,7 @@ function SearchPageContent() {
             )}
           </>
         ) : activeTab === 'stores' ? (
-          <StoreResults stores={results.stores.slice((pagination.page - 1) * pagination.pageSize, pagination.page * pagination.pageSize)} loading={loading} />
+          <StoreResults stores={results.stores.slice((pagination.page - 1) * pagination.pageSize, pagination.page * pagination.pageSize)} loading={loading} query={query} />
         ) : (
           <ServiceResults services={results.services.slice((pagination.page - 1) * pagination.pageSize, pagination.page * pagination.pageSize)} loading={loading} />
         )}
@@ -453,11 +453,12 @@ function SearchPageContent() {
 }
 
 // Product matches are previews inside vendor cards; they never link directly to checkout.
-function StoreSearchCard({ store }: { store: SearchStore }) {
+function StoreSearchCard({ store, query }: { store: SearchStore; query: string }) {
   const imageUrl = store.logo_url || '/placeholder-store.jpg'
+  const storefrontHref = `/store/${encodeURIComponent(store.business_profiles?.business_slug || store.slug)}${query.trim() ? `?product=${encodeURIComponent(query.trim())}` : ''}`
   return (
     <Card variant="elevated" className="h-full group">
-      <Link href={`/store/${store.slug}`} className="block">
+      <Link href={storefrontHref} className="block">
         <div className="relative aspect-[16/9] overflow-hidden rounded-t-xl bg-ink-raised/30">
           <img src={imageUrl} alt={store.name} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" loading="lazy" />
           {store.verification_status !== 'pending' && (
@@ -469,7 +470,7 @@ function StoreSearchCard({ store }: { store: SearchStore }) {
       </Link>
       <CardContent className="p-4 space-y-3">
         <div>
-          <Link href={`/store/${store.slug}`} className="font-semibold text-text-primary group-hover:text-coral transition-colors">{store.name}</Link>
+          <Link href={storefrontHref} className="font-semibold text-text-primary group-hover:text-coral transition-colors">{store.name}</Link>
           {store.category && <p className="text-xs text-text-tertiary mt-1">{store.category}</p>}
           {store.city && store.state && <p className="text-xs text-text-tertiary mt-1">{store.city}, {store.state}</p>}
           {typeof store.distance_km === 'number' && <p className="text-xs text-text-tertiary mt-1">{store.distance_km.toFixed(1)} km away</p>}
@@ -477,7 +478,7 @@ function StoreSearchCard({ store }: { store: SearchStore }) {
         {store.matching_products.length > 0 ? (
           <div className="grid grid-cols-2 gap-3">
             {store.matching_products.slice(0, 4).map((product) => (
-              <Link key={product.id} href={`/marketplace/products/${product.id}`} className="min-w-0 rounded-lg border border-border/60 p-2 hover:border-coral/50 transition-colors" aria-label={`Explore ${store.name} and view ${product.name}`}>
+              <Link key={product.id} href={`/store/${encodeURIComponent(store.business_profiles?.business_slug || store.slug)}?product=${encodeURIComponent(product.id)}`} className="min-w-0 rounded-lg border border-border/60 p-2 hover:border-coral/50 transition-colors" aria-label={`Explore ${store.name} and view ${product.name}`}>
                 <div className="aspect-square rounded-md overflow-hidden bg-ink-raised/30 mb-2">
                   <img src={product.images?.[0] || product.image_url || '/placeholder-product.jpg'} alt={product.name} className="w-full h-full object-cover" loading="lazy" />
                 </div>
@@ -566,7 +567,7 @@ function ServiceSearchCard({ service }: { service: SearchService }) {
 }
 
 // Full Results Components
-function StoreResults({ stores, loading }: { stores: SearchStore[]; loading: boolean }) {
+function StoreResults({ stores, loading, query }: { stores: SearchStore[]; loading: boolean; query: string }) {
   if (loading && stores.length === 0) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -587,7 +588,7 @@ function StoreResults({ stores, loading }: { stores: SearchStore[]; loading: boo
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {stores.map((store) => <StoreSearchCard key={store.id} store={store} />)}
+      {stores.map((store) => <StoreSearchCard key={store.id} store={store} query={query} />)}
     </div>
   )
 }

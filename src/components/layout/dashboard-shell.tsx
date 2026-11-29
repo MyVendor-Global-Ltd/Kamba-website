@@ -75,7 +75,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const sidebar = (
     <div className="flex h-full min-h-0 flex-col">
       <div className={cn('flex h-[72px] items-center border-b border-border px-4', expanded ? 'justify-between' : 'justify-center')}>
-        {expanded && <KambaLogo iconSize={30} href="/search" replace />}
+        {expanded && <KambaLogo iconSize={40} href="/search" replace />}
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
