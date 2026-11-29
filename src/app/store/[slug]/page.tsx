@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowDownRight, ArrowRight, MapPin, MoveUpRight } from 'lucide-react'
-import { getSeoBusiness, getSeoStore, getSeoStoreProducts, getSeoService } from '@/lib/seo-data'
+import { getSeoBusiness, getSeoStore, getSeoStoreProducts, getSeoService, getSeoProduct } from '@/lib/seo-data'
 import { KambaLogo } from '@/components/layout/kamba-logo'
 import { StorefrontSlideshow } from '@/components/storefront/storefront-slideshow'
 import type { Product } from '@/types/commerce'
@@ -31,8 +31,19 @@ async function load(slug: string) {
   const products = raw.store?.slug ? (await getSeoStoreProducts(raw.store.slug) as Product[]).map((product) => ({ ...product, business_slug: raw.slug })) : []
   return { business: raw, store: store as Record<string, any> | null, service: service as Record<string, any> | null, products }
 }
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const selectedProduct = query.product?.trim() || ''
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(selectedProduct)) {
+    const value = await getSeoProduct(selectedProduct) as (Product & { store_name?: string | null }) | null
+    if (value) {
+      const title = `${value.name} | Kamba`
+      const description = value.description?.trim() || `Explore ${value.name} from ${value.store_name || 'a local business'} on Kamba.`
+      const url = `https://www.kamba.ng/store/${encodeURIComponent(slug)}?product=${encodeURIComponent(value.id)}`
+      const images = value.images?.length ? value.images : value.image_url ? [value.image_url] : []
+      return { title, description, alternates: { canonical: url }, openGraph: { type: 'website', title, description, url, siteName: 'Kamba', images }, twitter: { card: 'summary_large_image', title, description, images } }
+    }
+  }
   const data = await load(slug)
   if (!data) return { title: 'Business unavailable', robots: { index: false, follow: true } }
   const { business, store } = data
