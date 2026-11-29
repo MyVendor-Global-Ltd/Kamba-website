@@ -18,6 +18,7 @@ export function Header() {
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
   const isVendor = state.user?.role === 'vendor'
+  const isRootPage = pathname === '/'
   const closeMenu = () => setMenuOpen(false)
 
   const menuLinkClass = (href: string) =>
@@ -32,9 +33,9 @@ export function Header() {
       <div className="container mx-auto">
         <div className="flex h-[68px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <KambaLogo iconSize={34} href={state.isAuthenticated ? '/search' : '/'} />
+            <KambaLogo iconSize={42} href={state.isAuthenticated ? '/search' : '/'} />
             <span className="hidden h-6 w-px bg-border sm:block" />
-            <span className="hidden text-sm font-medium text-text-secondary sm:block">Marketplace</span>
+            {!isRootPage && <span className="hidden text-sm font-medium text-text-secondary sm:block">Marketplace</span>}
             {isMockMode && <span className="hidden rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-text-primary md:inline-flex">Prototype</span>}
           </div>
 
