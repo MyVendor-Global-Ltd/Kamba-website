@@ -105,7 +105,6 @@ export function StoreShowcase() {
         category: service.category,
         location: service.location_text || service.business_profiles?.service_area_text,
       })))
-      setCategories(rawCategories.filter((entry) => entry.category?.trim()).slice(0, 8))
       setLoading(false)
     }
     void loadCatalog()
