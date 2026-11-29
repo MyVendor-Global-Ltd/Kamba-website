@@ -66,7 +66,7 @@ export default function MarketplacePage() {
             Nigeria's trusted marketplace connecting you with verified local businesses. Shop products, book services, and pay securely with escrow protection.
           </p>
           <div className="motion-enter-up flex flex-wrap gap-4" style={{ animationDelay: '280ms' }}>
-            <Link href="/marketplace/stores">
+            <Link href="/store">
               <Button size="lg" variant="default">
                 Browse Stores
                 <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -133,7 +133,7 @@ export default function MarketplacePage() {
             <h2 className="text-2xl lg:text-3xl font-bold font-display text-text-primary">Stores</h2>
             <p className="text-text-secondary mt-1">Shop products from local vendors</p>
           </div>
-          <Link href="/marketplace/stores" className="flex items-center gap-2 text-coral hover:underline font-medium">
+          <Link href="/store" className="flex items-center gap-2 text-coral hover:underline font-medium">
             View all stores
             <Badge variant="default" className="text-xs">{stores.length}</Badge>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
