@@ -174,7 +174,7 @@ export function StoreShowcase() {
       <div className="editorial-cylinder-cta">
         <p className="editorial-cylinder-eyebrow">A little closer to home</p>
         <h2>There’s something good around you.</h2>
-        <Link href="/marketplace/stores">
+        <Link href="/store">
           Explore stores <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
