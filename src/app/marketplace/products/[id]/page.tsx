@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import ProductDetailClientPage from './client-page'
 import { getSeoProduct } from '@/lib/seo-data'
 import type { Product } from '@/types/commerce'
@@ -60,6 +61,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProductDetailPage({ params }: PageProps) {
   const { id } = await params
   const product = await loadProduct(id)
+  if (product?.store_slug) redirect(`/store/${encodeURIComponent(product.store_slug)}/product/${encodeURIComponent(product.id)}`)
   const inStock = Boolean(product && product.is_active !== false && (product.in_stock ?? product.stock_quantity > 0))
   const price = product ? (product.price / 100).toFixed(2) : undefined
   const schema = product ? {
