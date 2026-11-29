@@ -79,6 +79,11 @@ export default function ServicesPage() {
     refresh,
   } = useServiceSearch({ pageSize: 100 })
 
+  useEffect(() => {
+    const initialCategory = new URLSearchParams(window.location.search).get('category')
+    if (initialCategory) setFilters({ category: initialCategory })
+  }, [setFilters])
+
   const categories = useMemo(() => Array.from(new Set([
     'Cleaning', 'Repairs', 'Plumbing', 'Electrical', 'Beauty', 'Tutoring', 'Delivery', 'Photography',
     ...services.map(service => service.category).filter((category): category is string => Boolean(category?.trim())),
