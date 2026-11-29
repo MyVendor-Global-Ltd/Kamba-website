@@ -59,6 +59,30 @@ async function detectSupportedImageMimeType(file: File): Promise<string> {
 
 const MAX_BRAND_IMAGE_SIZE = 10 * 1024 * 1024
 
+async function resizeBrandImage(file: File): Promise<File> {
+  if (typeof createImageBitmap === 'undefined') return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const maxDimension = 1920
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height))
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) { bitmap.close(); return file }
+    context.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.88))
+    if (!blob || blob.size >= file.size || blob.type !== 'image/webp') return file
+    const baseName = file.name.replace(/\\.[^.]+$/, '') || 'kamba-image'
+    return new File([blob], baseName + '.webp', { type: 'image/webp', lastModified: Date.now() })
+  } catch {
+    return file
+  }
+}
+
 type LeafletMap = { setView: (center: [number, number], zoom?: number) => LeafletMap; remove: () => void; invalidateSize: () => void }
 type LeafletMarker = { setLatLng: (position: [number, number]) => LeafletMarker; on: (event: string, callback: () => void) => LeafletMarker; addTo: (map: LeafletMap) => LeafletMarker; getLatLng: () => { lat: number; lng: number } }
 type LeafletApi = { map: (element: HTMLElement, options?: Record<string, unknown>) => LeafletMap; tileLayer: (url: string, options?: Record<string, unknown>) => { addTo: (map: LeafletMap) => void }; marker: (position: [number, number], options?: Record<string, unknown>) => LeafletMarker; divIcon: (options: Record<string, unknown>) => unknown }
@@ -251,14 +275,16 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
       setError('You can add up to 10 slideshow images.')
       return
     }
-    const mimeType = await detectSupportedImageMimeType(file)
-    if (!mimeType) {
+    const originalMimeType = await detectSupportedImageMimeType(file)
+    if (!originalMimeType) {
       setError('This file is not a supported JPEG, PNG or WebP image. HEIC/HEIF and other formats must be converted first.')
       return
     }
+    const optimizedFile = await resizeBrandImage(file)
+    const mimeType = optimizedFile.type || originalMimeType
     if (pendingImage) URL.revokeObjectURL(pendingImage.previewUrl)
     setUploadFailed(false)
-    setPendingImage({ file, target, mimeType, previewUrl: URL.createObjectURL(file) })
+    setPendingImage({ file: optimizedFile, target, mimeType, previewUrl: URL.createObjectURL(optimizedFile) })
   }
 
   const discardPendingImage = () => {
