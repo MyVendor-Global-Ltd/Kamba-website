@@ -97,7 +97,7 @@ function loadLeaflet(): Promise<void> {
   return window.__kambaLeafletLoading
 }
 
-function BusinessLocationMap({ lat, lng, onChange }: { lat: number; lng: number; onChange: (lat: number, lng: number) => void }) {
+function BusinessLocationMap({ lat, lng, zoom = 15, onChange }: { lat: number; lng: number; zoom?: number; onChange: (lat: number, lng: number) => void }) {
   const elementRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<LeafletMap | null>(null)
   const markerRef = useRef<LeafletMarker | null>(null)
@@ -110,15 +110,15 @@ function BusinessLocationMap({ lat, lng, onChange }: { lat: number; lng: number;
       const L = window.L
       const position: [number, number] = [lat, lng]
       if (!mapRef.current) {
-        const map = L.map(elementRef.current, { scrollWheelZoom: false }).setView(position, 16)
+        const map = L.map(elementRef.current, { scrollWheelZoom: false }).setView(position, zoom)
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map)
         const marker = L.marker(position, { draggable: true, icon: L.divIcon({ className: 'kamba-map-pin', html: '<span style="display:block;width:22px;height:22px;background:#315b42;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px #0005"></span>', iconSize: [28, 34], iconAnchor: [14, 30] }) }).addTo(map)
         marker.on('dragend', () => { const point = marker.getLatLng(); onChangeRef.current(point.lat, point.lng) })
         mapRef.current = map; markerRef.current = marker; window.setTimeout(() => map.invalidateSize(), 100)
-      } else { markerRef.current?.setLatLng(position); mapRef.current.setView(position, 16); window.setTimeout(() => mapRef.current?.invalidateSize(), 100) }
+      } else { markerRef.current?.setLatLng(position); mapRef.current.setView(position, zoom); window.setTimeout(() => mapRef.current?.invalidateSize(), 100) }
     }).catch(() => undefined)
     return () => { active = false }
-  }, [lat, lng])
+  }, [lat, lng, zoom])
   useEffect(() => () => { mapRef.current?.remove(); mapRef.current = null; markerRef.current = null }, [])
   return <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface"><div ref={elementRef} className="h-64 w-full sm:h-72" aria-label="Map. Drag the pin to adjust your business location." /><p className="border-t border-border px-3 py-2 text-xs leading-5 text-text-secondary">Drag the pin to fine-tune the location. The adjusted coordinates will be saved with your business listing.</p></div>
 }
@@ -148,8 +148,6 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
   const [locationText, setLocationText] = useState('')
   const [locationLat, setLocationLat] = useState<number | null>(null)
   const [locationLng, setLocationLng] = useState<number | null>(null)
-  const [locationSuggestion, setLocationSuggestion] = useState<{ label: string; lat: number; lng: number } | null>(null)
-  const [suggestionLoading, setSuggestionLoading] = useState(false)
   const [serviceAreaText, setServiceAreaText] = useState('')
   const [onlineUrl, setOnlineUrl] = useState('')
   const [locationVisibility, setLocationVisibility] = useState<'private' | 'public'>('private')
@@ -202,39 +200,6 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
     }
   }, [endpoint, isService])
 
-  useEffect(() => {
-    const query = locationText.trim()
-    if (query.length < 8 || locationLat !== null || !['physical', 'hybrid'].includes(locationMode)) {
-      setLocationSuggestion(null)
-      setSuggestionLoading(false)
-      return
-    }
-    const controller = new AbortController()
-    const timeout = window.setTimeout(async () => {
-      setSuggestionLoading(true)
-      try {
-        const result = await apiJson<{ location?: { lat: number; lng: number } }>('/vendors/location/resolve', {
-          method: 'POST',
-          body: JSON.stringify({ location_text: query }),
-          signal: controller.signal,
-        })
-        if (Number.isFinite(result.location?.lat) && Number.isFinite(result.location?.lng)) {
-          setLocationSuggestion({ label: query, lat: result.location!.lat, lng: result.location!.lng })
-        } else {
-          setLocationSuggestion(null)
-        }
-      } catch {
-        if (!controller.signal.aborted) setLocationSuggestion(null)
-      } finally {
-        if (!controller.signal.aborted) setSuggestionLoading(false)
-      }
-    }, 1100)
-    return () => {
-      window.clearTimeout(timeout)
-      controller.abort()
-    }
-  }, [locationText, locationLat, locationMode])
-
   useEffect(() => { void Promise.resolve().then(loadListing) }, [loadListing])
 
   const resolveBusinessLocation = async () => {
@@ -258,7 +223,7 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
       setLocationLat(result.location.lat)
       setLocationLng(result.location.lng)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'This location could not be found. Add the city and state, then try again.')
+      setError(err instanceof Error ? err.message : 'This location could not be found. Add the city and state, or move the map pin manually.')
     }
   }
 
@@ -546,11 +511,11 @@ export function BusinessListingEditor({ kind }: { kind: EditorKind }) {
                 </select>
               </label>
               {(locationMode === 'physical' || locationMode === 'hybrid') && <div className="space-y-2">
-                <Input label="Business address or location" value={locationText} onChange={(event) => { setLocationText(event.target.value); setLocationLat(null); setLocationLng(null); setLocationSuggestion(null) }} required={locationMode === 'physical'} placeholder="Start typing a street, landmark or area…" autoComplete="street-address" />
-                {suggestionLoading && <p role="status" className="text-xs text-text-tertiary">Checking this place on the map…</p>}
-                {locationSuggestion && <button type="button" onClick={() => { setLocationLat(locationSuggestion.lat); setLocationLng(locationSuggestion.lng); setLocationSuggestion(null); setError(''); setSuccess('') }} className="flex w-full items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-left transition-colors hover:bg-primary/10"><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">⌖</span><span className="min-w-0"><strong className="block text-sm text-text-primary">Use this map match</strong><span className="mt-0.5 block truncate text-xs text-text-secondary">{locationSuggestion.label}</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-primary">Select to place the pin</span></span></button>}
+                <Input label="Business address or location" value={locationText} onChange={(event) => { setLocationText(event.target.value); setLocationLat(null); setLocationLng(null) }} required={locationMode === 'physical'} placeholder="Start typing a street, landmark or area…" autoComplete="street-address" />
                 <Button type="button" variant="outline" onClick={() => void resolveBusinessLocation()} disabled={locationText.trim().length < 3}>Find location on map</Button>
-                {locationLat !== null && locationLng !== null && <><p className="mt-1 text-xs text-success">Map position found. Drag the pin to fine-tune the exact point.</p><BusinessLocationMap lat={locationLat} lng={locationLng} onChange={(lat, lng) => { setLocationLat(lat); setLocationLng(lng); setError(""); setSuccess("") }} /></>}
+                <p className="mt-1 text-xs text-text-secondary">{locationLat !== null && locationLng !== null ? 'Map position found. Drag the pin to fine-tune the exact point.' : 'You can search for the address above or move the pin manually to set an approximate location.'}</p>
+                <BusinessLocationMap lat={locationLat ?? 9.082} lng={locationLng ?? 8.675} zoom={locationLat !== null && locationLng !== null ? 15 : 6} onChange={(lat, lng) => { setLocationLat(lat); setLocationLng(lng); setError(''); setSuccess('') }} />
+                <p className="text-[10px] text-text-tertiary">Map data © OpenStreetMap contributors</p>
               </div>}
               {(locationMode === 'service_area' || locationMode === 'mobile' || locationMode === 'hybrid') && <Input label="Service or delivery area" value={serviceAreaText} onChange={(event) => setServiceAreaText(event.target.value)} required={locationMode === 'service_area' || locationMode === 'mobile'} placeholder="Areas or neighbourhoods covered" />}
               {(locationMode === 'online' || locationMode === 'hybrid') && <Input label="Website or online storefront URL" type="url" value={onlineUrl} onChange={(event) => setOnlineUrl(event.target.value)} required={locationMode === 'online'} placeholder="https://…" />}
