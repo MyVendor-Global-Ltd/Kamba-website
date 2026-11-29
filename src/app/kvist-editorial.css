@@ -168,3 +168,23 @@
 .kvist-storefront .kvist-product-collection { border-color:var(--border); }
 
 .kvist-store-slide.is-logo { object-fit:contain; padding:clamp(2rem,8vw,7rem); background:var(--surface); }
+
+/* Dashboard editorial surfaces borrow the authentication card language without duplicating its split layout. */
+.kamba-dashboard-editorial { color:var(--text-primary); font-family:var(--font-ui); }
+.kamba-dashboard-editorial>header h1,.kamba-dashboard-editorial h2,.kamba-dashboard-editorial h3 { letter-spacing:-.035em; }
+.kamba-dashboard-editorial .dashboard-editorial-card { overflow:hidden; border:1px solid var(--border); border-radius:22px; background:var(--surface); box-shadow:0 10px 28px rgba(30,45,34,.045); }
+.kamba-dashboard-editorial .dashboard-editorial-card [data-slot="card-header"] { padding-bottom:14px; }
+.kamba-dashboard-editorial .dashboard-stat-card { position:relative; overflow:hidden; border:1px solid var(--border); border-radius:20px; box-shadow:0 8px 24px rgba(30,45,34,.04); }
+.kamba-dashboard-editorial .dashboard-stat-card:before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--primary); }
+.kamba-dashboard-editorial .dashboard-stat-card-green { background:linear-gradient(135deg,var(--surface),var(--primary-soft)); }
+.kamba-dashboard-editorial .dashboard-stat-card-gold { background:linear-gradient(135deg,var(--surface),var(--gold-soft)); }
+.kamba-dashboard-editorial .dashboard-stat-card-peach { background:linear-gradient(135deg,var(--surface),#F6E9DF); }
+.kamba-dashboard-editorial .dashboard-stat-card-sage { background:linear-gradient(135deg,var(--surface),#E9EEE5); }
+.kamba-dashboard-editorial .dashboard-stat-card-gold:before { background:var(--gold); }
+.kamba-dashboard-editorial .dashboard-stat-card-peach:before { background:#C77C52; }
+.kamba-dashboard-editorial .dashboard-stat-card-sage:before { background:#78916D; }
+.kamba-dashboard-editorial button:not([aria-label]) { font-family:var(--font-ui); }
+.kamba-dashboard-editorial .rounded-xl.border.border-border.bg-surface { border-radius:14px; }
+.kvist-search-filter { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 24px; padding:14px 16px; border:1px solid var(--border); border-radius:12px; background:var(--primary-soft); color:var(--text-secondary); font-size:13px; }
+.kvist-search-filter strong { color:var(--primary-strong); font-weight:700; }
+.kvist-clear-filter { color:var(--primary); font-size:12px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
