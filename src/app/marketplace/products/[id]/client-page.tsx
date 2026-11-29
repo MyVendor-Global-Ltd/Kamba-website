@@ -189,6 +189,8 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
   const discountPercent = hasDiscount ? Math.round(((product.compare_at_price! - product.price) / product.compare_at_price!) * 100) : 0
   const inStock = Boolean(product.is_active && (product.in_stock ?? product.stock_quantity > 0))
   const maxQuantity = Math.max(1, product.stock_quantity || 1)
+  const sameNameProducts = relatedProducts.filter((item) => item.name.trim().toLowerCase().includes(product.name.trim().toLowerCase()))
+  const displayRelatedProducts = sameNameProducts.length > 0 ? sameNameProducts : relatedProducts
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#F7F7F3] text-[#202820]">
@@ -240,13 +242,13 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
           <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-9 sm:flex-row sm:items-end">
             <div>
               <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.22em] text-[#8A7650]"><span className="h-px w-7 bg-[#B68B3B]" /> MORE OPTIONS</p>
-              <h2 className="mt-3 max-w-2xl text-3xl font-medium leading-[1.04] tracking-[-.045em] text-[#173D2A] [font-family:Georgia,'Times_New_Roman',serif] sm:text-5xl">More {product.name} to compare.</h2>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-[#56645A]">Different listings, colours or variations from this store, all in one place.</p>
+              <h2 className="mt-3 max-w-2xl text-3xl font-medium leading-[1.04] tracking-[-.045em] text-[#173D2A] [font-family:Georgia,'Times_New_Roman',serif] sm:text-5xl">{sameNameProducts.length > 0 ? 'More ' + product.name + ' to compare.' : 'More to discover at ' + (product.store_name || 'this store') + '.'}</h2>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-[#56645A]">{sameNameProducts.length > 0 ? 'Different listings, colours or variations from this store, all in one place.' : 'Take a look at other pieces from this seller. You might find something you like.'}</p>
             </div>
-            <Link href={storefrontHref + "?product=" + encodeURIComponent(product.name)} className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#BFC5B9] px-5 text-[10px] font-bold uppercase tracking-[.12em] text-[#24543B] transition hover:bg-[#E8F0E9] sm:self-auto">See all matches <ChevronRight className="h-4 w-4" /></Link>
+            {displayRelatedProducts.length > 5 && <Link href={sameNameProducts.length > 0 ? storefrontHref + "?product=" + encodeURIComponent(product.name) : storefrontHref} className="inline-flex h-11 shrink-0 items-center gap-2 self-start rounded-full border border-[#BFC5B9] px-5 text-[10px] font-bold uppercase tracking-[.12em] text-[#24543B] transition hover:bg-[#E8F0E9] sm:self-auto">{sameNameProducts.length > 0 ? "See all matches" : "View all from this store"} <ChevronRight className="h-4 w-4" /></Link>}
           </div>
           <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:-mx-8 sm:gap-4 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible lg:px-0">
-            {relatedProducts.map((item, index) => {
+            {displayRelatedProducts.slice(0, 5).map((item, index) => {
               const image = item.images?.[0] || item.image_url
               return <article key={item.id} className="group w-[68%] shrink-0 snap-start sm:w-[42%] lg:w-auto">
                 <Link href={storefrontHref + (storefrontHref.includes('?') ? '&' : '?') + 'product=' + encodeURIComponent(item.id)} className="block">
