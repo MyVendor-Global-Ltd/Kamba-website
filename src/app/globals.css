@@ -987,3 +987,24 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
   color:var(--text-primary)!important;
 }
 .dark .app-main input::placeholder,.dark .app-main textarea::placeholder { color:var(--text-tertiary)!important; }
+
+/* Service pages follow the same image-led editorial system as stores and products. */
+.kvist-service-page { color:var(--text-primary); }
+.kvist-service-hero { min-height:50svh; }
+.kvist-service-image { min-height:50svh!important; border-radius:0!important; border-color:var(--border); background:var(--surface-elevated); }
+.kvist-service-image>img { object-fit:cover; }
+.kvist-service-copy { padding:clamp(1rem,3vw,2.75rem) 0; }
+.kvist-service-copy h1 { font-size:clamp(2.8rem,5.3vw,5.6rem); letter-spacing:-.075em; line-height:.94; }
+.kvist-service-page .kvist-service-content [data-slot="card"],.kvist-service-page .kvist-service-content .rounded-xl { border-radius:0!important; border-color:var(--border); box-shadow:none; }
+.kvist-service-page .kvist-service-content [data-slot="card"] { background:var(--surface); }
+.kvist-service-page .kvist-service-content button { border-radius:999px; }
+.kvist-service-page .kvist-service-content [role="tablist"] button { border-radius:0; }
+.kvist-service-discovery { display:grid; grid-template-columns:.95fr 1.05fr; align-items:center; gap:2rem; margin:clamp(2.5rem,5vw,4rem) 0 1rem; padding:clamp(1.5rem,4vw,3rem); border:1px solid var(--border); background:var(--surface); }
+.kvist-service-discovery h2 em { font-style:normal; }
+.kvist-service-discovery-links { display:flex; flex-wrap:wrap; gap:.65rem; }
+.kvist-service-discovery-links a { display:inline-flex; align-items:center; gap:.65rem; padding:.85rem 1.1rem; border:1px solid var(--border); border-radius:999px; color:var(--text-primary); font-size:.72rem; font-weight:650; text-decoration:none; transition:border-color .2s,color .2s; }
+.kvist-service-discovery-links a:hover { border-color:var(--primary); color:var(--primary); }
+.dark .kvist-service-image { background:var(--surface-elevated); }
+.dark .kvist-service-discovery { background:var(--surface); }
+@media(max-width:1023px) { .kvist-service-hero { min-height:0; } .kvist-service-image { min-height: min(58svh,560px)!important; } }
+@media(max-width:700px) { .kvist-service-discovery { grid-template-columns:1fr; } }
