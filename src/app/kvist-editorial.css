@@ -166,3 +166,5 @@
 .kvist-storefront .kvist-product-card-meta span:first-child { color:var(--primary); }
 .kvist-storefront .kvist-map-placeholder { color:var(--text-secondary); }
 .kvist-storefront .kvist-product-collection { border-color:var(--border); }
+
+.kvist-store-slide.is-logo { object-fit:contain; padding:clamp(2rem,8vw,7rem); background:var(--surface); }
