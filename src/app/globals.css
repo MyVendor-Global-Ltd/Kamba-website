@@ -963,3 +963,5 @@ button:active:not(:disabled), a:active { transform: translateY(1px); }
 }
 .dark .kvist-storefront .kvist-catalogue-feature { background:var(--surface); }
 .dark .kvist-storefront .kvist-catalogue-feature-image { background:var(--surface-elevated); }
+
+.home-editorial-aside-image:before { background:linear-gradient(0deg,#17251caa,transparent 62%); mix-blend-mode:normal; opacity:.42; }
