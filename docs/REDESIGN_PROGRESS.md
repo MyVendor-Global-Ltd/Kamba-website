@@ -108,6 +108,21 @@
 - `npm run lint` remains blocked by existing repository-wide debt (189 findings at the time of this pass); the new ProductCard code does not add a type error.
 - Browser smoke inspection completed for `/`, `/store`, and `/search?q=handmade` at the available desktop viewport. The homepage, directory hero, search form, empty state, footer/legal links, and public header rendered without visible horizontal overflow. The menu click bridge did not expose a state transition in this environment; DOM inspection confirmed it remained closed, so menu open/close remains an explicit follow-up.
 
+## Authenticated workspace and storefront second pass
+
+- Added page-level editorial wrappers to the real customer account route and both mock/live vendor dashboard branches; API calls, authentication, navigation, tabs, and existing live-vs-mock behavior remain unchanged.
+- Refined the shared authenticated shell with a warmer Kamba workspace background, branded sidebar/header surfaces, display typography, tighter navigation treatment, and responsive-compatible hooks.
+- Refined account cards, verification/profile forms, notification settings, order history, empty states, and destructive settings surfaces through scoped Kamba styles rather than replacing their functionality.
+- Refined the vendor dashboard's actual overview, analytics, product and order tabs: legacy coral/demo tokens now inherit Kamba green/gold tokens, cards/tables use a mature operational surface, and charts/actions retain their existing behavior.
+- Refined the canonical storefront hero and mobile CTA interaction treatment and gave catalogue no-match states a deliberate editorial empty state. `/store/kamba` currently resolves to the existing unavailable-business state when the configured public API has no matching business; it now keeps the route's intended metadata/404 behavior rather than inventing mock business data.
+
+## Second-pass verification
+
+- `npx tsc --noEmit` passed.
+- `npm run build` passed. The build still reports the existing prerender interruption diagnostic for `/api/vendor/analytics` before completing successfully.
+- `git diff --check` passed.
+- HTTP smoke checks returned 200 for `/`, `/store`, `/store/kamba`, `/account`, `/vendor/dashboard`, and `/manus-routes.json` in the running preview.
+
 ## Next recommended task
 
 Continue with the buyer discovery → product → cart journey in mock mode, then refine product detail, checkout, account, vendor and admin workspace surfaces while keeping the backend contracts unchanged.

@@ -293,3 +293,45 @@
 .kvist-mobile-bottom-nav a{color:var(--text-secondary);font-size:10px;font-weight:650;text-decoration:none}
 @media(min-width:601px){.kvist-mobile-storefront{display:none!important}}
 @media(max-width:600px){.kvist-desktop-storefront{display:none!important}}
+
+/* Second pass: make the real account and vendor routes feel like one Kamba workspace. */
+.kamba-workspace-shell{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--primary-soft) 72%,var(--background)) 0,transparent 28%),var(--background)}
+.kamba-workspace-sidebar{background:color-mix(in srgb,var(--surface) 94%,var(--primary-soft));box-shadow:10px 0 34px rgba(24,58,38,.035)}
+.kamba-workspace-header{background:color-mix(in srgb,var(--background) 90%,transparent);box-shadow:0 8px 25px rgba(24,58,38,.035)}
+.kamba-workspace-header h1{font-family:var(--font-display);letter-spacing:-.055em}
+.kamba-workspace-shell .rounded-xl{border-radius:14px}
+.account-dashboard-editorial{position:relative}
+.account-dashboard-editorial:before{content:'YOUR KAMBA / ACCOUNT';display:block;margin-bottom:-18px;color:var(--primary);font-size:10px;font-weight:800;letter-spacing:.19em}
+.account-dashboard-editorial [data-slot='card']{border-color:var(--border);border-radius:20px;background:var(--surface);box-shadow:0 10px 28px rgba(30,45,34,.045)}
+.account-dashboard-editorial [data-slot='card-title']{font-family:var(--font-display);letter-spacing:-.045em}
+.account-dashboard-editorial .bg-coral\/10{background:var(--primary-soft)}
+.account-dashboard-editorial .text-coral{color:var(--primary)}
+.account-dashboard-editorial .accent-coral{accent-color:var(--primary)}
+.account-dashboard-editorial input,.account-dashboard-editorial select,.account-dashboard-editorial textarea{border-radius:12px}
+.vendor-dashboard-editorial{background:radial-gradient(circle at 8% 0%,color-mix(in srgb,var(--primary-soft) 70%,var(--background)) 0,transparent 26%),var(--background)}
+.vendor-dashboard-editorial>div>header,.vendor-dashboard-editorial>header{border-color:var(--border);background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 8px 25px rgba(24,58,38,.04)}
+.vendor-dashboard-editorial .text-coral{color:var(--primary)}
+.vendor-dashboard-editorial .bg-coral{background:var(--primary)}
+.vendor-dashboard-editorial .bg-coral\/10{background:var(--primary-soft)}
+.vendor-dashboard-editorial .border-coral\/20{border-color:color-mix(in srgb,var(--primary) 22%,var(--border))}
+.vendor-dashboard-editorial .bg-surface\/5{background:var(--surface-raised,var(--surface))}
+.vendor-dashboard-editorial .bg-surface\/10{background:color-mix(in srgb,var(--primary-soft) 60%,var(--surface))}
+.vendor-dashboard-editorial .text-muted-foreground{color:var(--text-secondary)}
+.vendor-dashboard-editorial .text-primary{color:var(--text-primary)}
+.vendor-dashboard-editorial .bg-gradient-to-bl{background-image:linear-gradient(135deg,var(--surface),var(--primary-soft))}
+.vendor-dashboard-editorial [data-slot='card']{border-color:var(--border);border-radius:20px;background:var(--surface);box-shadow:0 10px 28px rgba(30,45,34,.045)}
+.vendor-dashboard-editorial [data-slot='card-title']{font-family:var(--font-display);letter-spacing:-.045em}
+.vendor-dashboard-editorial table thead{background:var(--primary-soft)}
+.vendor-dashboard-editorial table th{color:var(--primary-strong)}
+.vendor-dashboard-editorial table tr:last-child{border-bottom:0}
+.vendor-dashboard-editorial select{border-radius:12px;background:var(--surface);color:var(--text-primary)}
+.vendor-dashboard-editorial .rounded-lg{border-radius:12px}
+.vendor-dashboard-editorial .rounded-xl{border-radius:16px}
+.kvist-catalogue-empty{display:grid;min-height:240px;place-items:center;padding:42px 24px;border:1px dashed var(--border);border-radius:22px;background:color-mix(in srgb,var(--surface) 78%,var(--primary-soft));text-align:center}
+.kvist-catalogue-empty h3{margin:0;font-family:var(--font-display);font-size:clamp(1.7rem,3vw,2.8rem);letter-spacing:-.06em}
+.kvist-catalogue-empty p{max-width:420px;margin:10px auto 18px;color:var(--text-secondary);font-size:13px;line-height:1.7}
+.kvist-storefront .kvist-hero-copy{position:relative}
+.kvist-storefront .kvist-hero-copy:after{content:'KAMBA / LOCAL COMMERCE';position:absolute;right:clamp(20px,4vw,60px);bottom:22px;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.16em;writing-mode:vertical-rl}
+.kvist-storefront .kvist-hero-ctas a,.kvist-mobile-actions a{transition:transform 180ms ease,box-shadow 180ms ease}
+.kvist-storefront .kvist-hero-ctas a:hover,.kvist-mobile-actions a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(25,67,43,.12)}
+@media(max-width:600px){.account-dashboard-editorial:before{margin-bottom:-10px;font-size:8px}.kvist-storefront .kvist-hero-copy:after{display:none}.vendor-dashboard-editorial>div>header,.vendor-dashboard-editorial>header{position:relative}.vendor-dashboard-editorial main{padding-inline:14px}.vendor-dashboard-editorial [data-slot='card']{border-radius:16px}.kvist-catalogue-empty{min-height:210px;padding:30px 18px}}
