@@ -64,7 +64,7 @@ function ServiceListingCard({ service }: { service: CommunityService }) {
             <span className="flex min-w-0 items-center gap-1.5 text-xs text-text-tertiary"><MapPin className="h-3.5 w-3.5 shrink-0 text-primary" /><span className="truncate">{[service.city, service.state].filter(Boolean).join(', ') || 'Location shared on request'}</span></span>
             {service.price_range && <span className="shrink-0 text-sm font-semibold text-text-primary">{service.price_range}</span>}
           </div>
-          <div className="flex items-center justify-between gap-2 text-xs text-text-tertiary"><span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5" /> Not rated yet</span><Link href={`/marketplace/services/${service.slug}`} className="font-semibold text-primary hover:underline">View business profile <ArrowUpRight className="ml-1 inline h-3 w-3" /></Link></div>
+          <div className="flex items-center justify-between gap-2 text-xs text-text-tertiary"><span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5" /> Not rated yet</span><Link href={requestHref} className="font-semibold text-primary hover:underline">Request a service <ArrowUpRight className="ml-1 inline h-3 w-3" /></Link></div>
         </div>
       </CardContent>
     </Card>
