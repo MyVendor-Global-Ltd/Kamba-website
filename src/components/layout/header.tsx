@@ -29,7 +29,7 @@ export function Header() {
     }`
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur">
+    <header className="kamba-public-header sticky top-0 z-50 border-b border-border backdrop-blur">
       <div className="container mx-auto">
         <div className="flex h-[68px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
