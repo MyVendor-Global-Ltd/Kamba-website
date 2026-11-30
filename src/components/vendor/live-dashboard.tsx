@@ -12,6 +12,7 @@ import { ArrowUpRight, BarChart3, BriefcaseBusiness, MapPin, Package, RefreshCw,
 
 type VendorType = 'products' | 'services' | 'both'
 interface BusinessProfile {
+  business_slug?: string | null
   business_name?: string | null
   location_mode?: string | null
   location_visibility?: 'private' | 'public' | null

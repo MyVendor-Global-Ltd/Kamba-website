@@ -25,7 +25,7 @@ type PublicService = {
   price_range?: string
   service_images?: string[] | null
   location_text?: string
-  business_profiles?: { business_name?: string; location_text?: string; service_area_text?: string }
+  business_profiles?: { business_name?: string; business_slug?: string | null; location_text?: string; service_area_text?: string }
   users?: { username?: string; profile_picture_url?: string | null }
 }
 type PublicCategory = { category: string; product_count: number }
