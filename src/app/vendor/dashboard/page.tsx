@@ -252,7 +252,7 @@ function MockVendorDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="kamba-dashboard-editorial vendor-dashboard-editorial min-h-screen bg-background">
       {!isMockMode && <div className="mx-auto max-w-7xl px-4 pt-5"><div className="rounded-lg border border-gold/30 bg-gold-soft px-4 py-3 text-sm text-text-primary">Live vendor analytics are not connected to this website yet. Demo figures are hidden outside development prototype mode.</div></div>}
       {isMockMode && <div className="mx-auto max-w-7xl px-4 pt-5"><span className="inline-flex rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-text-primary">Development demo data</span></div>}
       {/* Header */}
@@ -1170,6 +1170,6 @@ function VendorOrdersTab() {
 }
 
 export default function VendorDashboardPage() {
-  if (!isMockMode) return <LiveVendorDashboard />
+  if (!isMockMode) return <div className="kamba-dashboard-editorial vendor-dashboard-editorial min-h-screen"><LiveVendorDashboard /></div>
   return <MockVendorDashboardPage />
 }

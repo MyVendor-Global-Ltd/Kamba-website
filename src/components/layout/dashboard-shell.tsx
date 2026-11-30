@@ -146,9 +146,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   )
 
   return (
-    <div className="min-h-[calc(100vh-0px)] bg-background">
+    <div className="kamba-workspace-shell min-h-[calc(100vh-0px)] bg-background">
       <div className="flex min-h-screen">
-        <aside className={cn('sticky top-0 hidden h-screen shrink-0 border-r border-border bg-surface transition-[width] duration-200 lg:block', expanded ? 'w-64' : 'w-[76px]')}>
+        <aside className={cn('kamba-workspace-sidebar sticky top-0 hidden h-screen shrink-0 border-r border-border bg-surface transition-[width] duration-200 lg:block', expanded ? 'w-64' : 'w-[76px]')}>
           {sidebar}
         </aside>
 
@@ -162,7 +162,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-40 flex h-[84px] items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-7 lg:px-9">
+          <header className="kamba-workspace-header sticky top-0 z-40 flex h-[84px] items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-7 lg:px-9">
             <div className="flex min-w-0 items-center gap-3">
               <button type="button" onClick={() => { setExpanded(true); setMobileOpen(true) }} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-text-secondary hover:bg-ink-raised lg:hidden" aria-label="Open dashboard menu">
                 <Menu className="h-5 w-5" />

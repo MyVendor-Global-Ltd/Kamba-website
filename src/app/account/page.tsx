@@ -262,7 +262,7 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-fade-in">
+      <div className="kamba-dashboard-editorial account-dashboard-editorial space-y-6 animate-fade-in">
         <div className="space-y-3 animate-pulse">
           <div className="h-9 w-56 rounded-lg bg-ink-raised/60" />
           <div className="h-5 w-72 max-w-full rounded-lg bg-ink-raised/60" />
@@ -281,7 +281,7 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="kamba-dashboard-editorial account-dashboard-editorial space-y-8">
       {/* Header */}
       <header className="animate-fade-in">
         <h2 className="text-2xl font-bold font-display text-text-primary lg:text-3xl">{activeTab === 'overview' ? 'Your dashboard' : tabs.find((tab) => tab.id === activeTab)?.label}</h2>
