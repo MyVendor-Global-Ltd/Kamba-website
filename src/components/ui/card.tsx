@@ -12,7 +12,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        'rounded-2xl transition-all duration-300',
+        'rounded-xl transition-all duration-300',
         variants[variant],
         className
       )}
@@ -23,8 +23,8 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 Card.displayName = 'Card'
 
 const variants = {
-  default: 'bg-card border border-border shadow-sm hover:shadow-lg hover:shadow-coral/10',
-  elevated: 'bg-card border border-border shadow-xl shadow-coral/5 hover:shadow-2xl hover:shadow-coral/15',
+  default: 'bg-card border border-border shadow-sm hover:shadow-md hover:shadow-coral/10',
+  elevated: 'bg-card border border-border shadow-md shadow-coral/5 hover:shadow-lg hover:shadow-coral/10',
   outlined: 'bg-transparent border-2 border-border hover:border-coral/50',
   glass: 'glass shadow-xl',
 }

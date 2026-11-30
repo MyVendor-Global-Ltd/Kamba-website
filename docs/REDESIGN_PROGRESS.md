@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-- Branch: `redesign/kamba-complete-ui`
+- Branch: `redesign/kamba-editorial-experience`
 - Website baseline: `ace3c40` — `Keep Stitch storefront reference mobile-only (#87)`
 - Backend contract baseline: `6abe948` — merged `independent-store-fulfilment-refunds`
 - Latest pushed commit: `6b918bd` — `feat: redesign marketplace product listing`
@@ -91,6 +91,23 @@
 - Product listing milestone checks: `npx tsc --noEmit`, `npm run build`, and `git diff --check` pass. The production build still emits the existing prerender interruption diagnostic for `/api/vendor/analytics` before completing successfully.
 - Mock-mode route smoke checks returned HTTP 200 for `/marketplace/products`, `/marketplace/stores`, and `/marketplace/services` after the product-directory stylesheet and JSX changes.
 
+## Editorial commerce continuation checkpoint
+
+- Added `plan.md` and `TODO.md` for the website-only implementation and preserved the backend boundary.
+- Added `public/manus-routes.json` with the complete public, buyer, vendor, admin, auth and legal route set.
+- Refined the shared public header hook so the existing navigation keeps its routes, auth behavior and menu interactions while using the editorial surface treatment.
+- Reduced the shared Card primitive's overly rounded/heavy treatment without changing component APIs.
+- Rebuilt `ProductCard` as an image-led, accessible commerce card with owning-store context, availability label, real cart mutation, and valid App Router links.
+- Added responsive, reduced-motion-aware styles for the product card and shared editorial commerce primitives.
+
+## Verification performed for this checkpoint
+
+- `npx tsc --noEmit` passed.
+- `npm run build` passed. The build still reports the existing prerender interruption diagnostic for `/api/vendor/analytics` before completing successfully.
+- Route manifest JSON validation and `git diff --check` passed.
+- `npm run lint` remains blocked by existing repository-wide debt (189 findings at the time of this pass); the new ProductCard code does not add a type error.
+- Browser smoke inspection completed for `/`, `/store`, and `/search?q=handmade` at the available desktop viewport. The homepage, directory hero, search form, empty state, footer/legal links, and public header rendered without visible horizontal overflow. The menu click bridge did not expose a state transition in this environment; DOM inspection confirmed it remained closed, so menu open/close remains an explicit follow-up.
+
 ## Next recommended task
 
-Continue with shared public chrome and marketplace route surfaces, then verify the buyer discovery → product → cart journey in mock mode before moving into checkout and vendor workspaces.
+Continue with the buyer discovery → product → cart journey in mock mode, then refine product detail, checkout, account, vendor and admin workspace surfaces while keeping the backend contracts unchanged.

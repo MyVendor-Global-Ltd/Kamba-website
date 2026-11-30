@@ -1,8 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { ArrowUpRight, ShoppingBag } from 'lucide-react'
 import { Product } from '@/types/commerce'
 import { useCartContext } from '@/context/CartContext'
 import { formatKobo } from '@/lib/formatting'
@@ -13,43 +12,41 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCartContext()
+  const image = product.image_url || product.images?.[0]
+  const detailHref = product.store_slug
+    ? `/store/${encodeURIComponent(product.store_slug)}?product=${encodeURIComponent(product.id)}`
+    : `/marketplace/products/${product.id}`
 
   return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="h-48 bg-ink-raised/50 rounded-lg flex items-center justify-center mb-4 flex-shrink-0">
-          {(product.image_url || product.images?.[0]) ? (
-            <img src={product.image_url || product.images?.[0]} alt={product.name} className="w-full h-full object-cover rounded-lg" />
-          ) : (
-            <span className="text-text-tertiary text-xs">Image</span>
-          )}
+    <article className="product-card-editorial group">
+      <Link href={detailHref} className="product-card-editorial__media" aria-label={`View ${product.name}`}>
+        {image ? <img src={image} alt={product.name} loading="lazy" /> : <div className="product-card-editorial__placeholder"><ShoppingBag aria-hidden="true" /></div>}
+        <span className="product-card-editorial__badge">{product.in_stock ?? product.stock_quantity > 0 ? 'In stock' : 'Check availability'}</span>
+        <span className="product-card-editorial__arrow" aria-hidden="true"><ArrowUpRight /></span>
+      </Link>
+      <div className="product-card-editorial__body">
+        <div className="product-card-editorial__meta">
+          <p>{product.store_name || 'Kamba store'}</p>
+          <strong>{formatKobo(product.price)}</strong>
         </div>
-        <CardHeader>
-          <CardTitle className="text-base text-text-primary">{product.name}</CardTitle>
-        </CardHeader>
-        {product.description && (
-          <p className="text-sm text-text-secondary line-clamp-2 mb-4">{product.description}</p>
-        )}
-        <div className="flex items-center justify-between">
-          <span className="text-lg font-bold text-text-primary">{formatKobo(product.price)}</span>
-          <Button
-            onClick={() => addItem({ 
-              product_id: product.id, 
-              quantity: 1,
-              name: product.name,
-              price_kobo: product.price,
-              store_id: product.store_id || '',
-              image_url: product.image_url || product.images?.[0],
-            })}
-            size="sm"
-          >
-            Add
-          </Button>
-        </div>
-        <Link href={product.store_slug ? `/store/${encodeURIComponent(product.store_slug)}?product=${encodeURIComponent(product.id)}` : `/marketplace/products/${product.id}`}>
-          <a className="mt-2 block text-sm text-coral hover:underline">View details</a>
-        </Link>
-      </CardContent>
-    </Card>
+        <Link href={detailHref} className="product-card-editorial__title">{product.name}</Link>
+        {product.description && <p className="product-card-editorial__description">{product.description}</p>}
+        <button
+          type="button"
+          className="product-card-editorial__add"
+          onClick={() => addItem({
+            product_id: product.id,
+            quantity: 1,
+            name: product.name,
+            price_kobo: product.price,
+            store_id: product.store_id || '',
+            image_url: image,
+          })}
+        >
+          Add to cart
+          <span aria-hidden="true">+</span>
+        </button>
+      </div>
+    </article>
   )
 }
