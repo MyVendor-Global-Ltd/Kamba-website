@@ -8,9 +8,9 @@ import { useAuth } from '@/context/AuthContext'
 import { StoreShowcase } from '@/components/marketplace/store-showcase'
 
 const quickLinks = [
-  { href: '/marketplace/products', label: 'Shop products', detail: 'Everyday finds from local stores', icon: Package },
-  { href: '/marketplace/stores', label: 'Browse stores', detail: 'Discover businesses around your area', icon: Store },
-  { href: '/marketplace/services', label: 'Find a service', detail: 'People who can help get it done', icon: Wrench },
+  { href: '/store', label: 'Browse stores', detail: 'Explore shops and everything they offer', icon: Store },
+  { href: '/community', label: 'Discover local work', detail: 'Meet the people behind useful skills', icon: Wrench },
+  { href: '/search', label: 'Search Kamba', detail: 'Find a product, business or service', icon: Package },
 ]
 
 const heroSlides = [
@@ -27,7 +27,7 @@ export default function Home() {
   const [slideshowPaused, setSlideshowPaused] = useState(false)
 
   useEffect(() => {
-    if (!state.isLoading && state.isAuthenticated) router.replace('/marketplace')
+    if (!state.isLoading && state.isAuthenticated) router.replace('/store')
   }, [state.isLoading, state.isAuthenticated, router])
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function Home() {
             <div className="home-eyebrow"><MapPin aria-hidden="true" /> Nearby finds, made simple</div>
             <h1 id="home-title">Your area has more to offer.</h1>
             <p className="home-hero-lede">
-              Discover products, independent stores and useful services around your campus or neighbourhood. Shop or book with the details you need, all in one place.
+              Discover independent stores, the products they carry and the people offering useful skills around your campus or neighbourhood. Explore first, then shop or send a request when you are ready.
             </p>
             <form
               role="search"
@@ -61,7 +61,7 @@ export default function Home() {
                 if (query) router.push('/search?q=' + encodeURIComponent(query))
               }}
             >
-              <label className="sr-only" htmlFor="home-search">Search products, stores and services</label>
+              <label className="sr-only" htmlFor="home-search">Search stores, products and people</label>
               <Search aria-hidden="true" />
               <input
                 id="home-search"
@@ -73,7 +73,7 @@ export default function Home() {
               <button type="submit">Search</button>
             </form>
             <div className="home-hero-actions">
-              <Link href="/marketplace/products" className="home-button home-button--primary">Start exploring <ArrowRight aria-hidden="true" /></Link>
+              <Link href="/store" className="home-button home-button--primary">Explore stores <ArrowRight aria-hidden="true" /></Link>
               <Link href="/vendor/onboard" className="home-button home-button--quiet">Sell on Kamba</Link>
             </div>
             <div className="home-proof-row" aria-label="Kamba marketplace benefits">

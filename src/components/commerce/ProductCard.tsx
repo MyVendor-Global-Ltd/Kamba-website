@@ -46,7 +46,7 @@ export function ProductCard({ product }: ProductCardProps) {
             Add
           </Button>
         </div>
-        <Link href={`/marketplace/products/${product.id}`}>
+        <Link href={product.store_slug ? `/store/${encodeURIComponent(product.store_slug)}?product=${encodeURIComponent(product.id)}` : `/marketplace/products/${product.id}`}>
           <a className="mt-2 block text-sm text-coral hover:underline">View details</a>
         </Link>
       </CardContent>

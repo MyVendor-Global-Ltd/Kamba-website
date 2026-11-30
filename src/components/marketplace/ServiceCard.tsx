@@ -26,9 +26,9 @@ export function ServiceCard({ service }: ServiceCardProps) {
           {service.city && <span>{service.city}</span>}
           {service.state && <span>{service.state}</span>}
         </div>
-        <Link href={`/marketplace/services/${service.slug}`}>
+        <Link href={service.business_profiles?.business_slug ? `/store/${encodeURIComponent(service.business_profiles.business_slug)}#services` : `/marketplace/services/${service.slug}`}>
           <a className="w-full py-2 border rounded-lg text-sm font-medium text-center hover:bg-accent">
-            View service
+            View business profile
           </a>
         </Link>
       </CardContent>

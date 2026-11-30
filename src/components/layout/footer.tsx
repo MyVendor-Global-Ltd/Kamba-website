@@ -14,9 +14,9 @@ export function Footer() {
     {
       title: 'Discover',
       links: [
-        { label: 'Stores', href: '/marketplace/stores' },
-        { label: 'Products', href: '/marketplace/products' },
-        { label: 'Services', href: '/marketplace/services' },
+        { label: 'Stores', href: '/store' },
+        { label: 'Community', href: '/community' },
+        { label: 'Search', href: '/search' },
       ],
     },
     {
