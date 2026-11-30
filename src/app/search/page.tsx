@@ -536,7 +536,7 @@ function SearchProductCatalog({ products, query }: { products: Product[]; query:
             <button type="button" onClick={addFeaturedToCart} disabled={!available || adding} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#315B42] px-6 text-xs font-semibold text-white transition hover:bg-[#244832] disabled:opacity-45 sm:flex-none sm:min-w-[180px]"><ShoppingBag className="h-4 w-4" />{adding ? 'Adding…' : 'Add to bag'}</button>
             <button type="button" onClick={saveFeatured} disabled={saving} aria-pressed={saved} className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#C9CFC5] px-5 text-xs font-semibold text-[#315B42] transition hover:bg-[#E8F0E9] disabled:opacity-50"><Heart className={`h-4 w-4 ${saved ? 'fill-current text-[#A94338]' : ''}`} />{saving ? 'Saving…' : saved ? 'Saved' : 'Save'}</button>
           </div>
-          <Link href={`/marketplace/products/${featured.id}`} className="mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-[#315B42] hover:text-[#9A7A3D]">View product details <ArrowUpRight className="h-4 w-4" /></Link>
+          <Link href={canonicalProductHref(featured)} className="mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-[#315B42] hover:text-[#9A7A3D]">View product details <ArrowUpRight className="h-4 w-4" /></Link>
         </div>
       </article>
       {moreProducts.length > 0 && <section aria-label={`More ${query} products`}>
@@ -610,7 +610,7 @@ function ServiceSearchCard({ service }: { service: SearchService }) {
   const imageUrl = service.logo_url || '/placeholder-service.jpg'
   
   return (
-    <Link href={`/marketplace/services/${service.slug}`} className="group">
+    <Link href={service.business_profiles?.business_slug ? `/store/${encodeURIComponent(service.business_profiles.business_slug)}#services` : `/marketplace/services/${service.slug}`} className="group">
       <Card variant="elevated" className="h-full group-hover:border-coral/30 transition-colors">
         <div className="relative aspect-square overflow-hidden rounded-xl bg-ink-raised/30">
           <img

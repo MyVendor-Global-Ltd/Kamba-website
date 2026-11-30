@@ -25,7 +25,7 @@ type PublicService = {
   price_range?: string
   service_images?: string[] | null
   location_text?: string
-  business_profiles?: { business_name?: string; location_text?: string; service_area_text?: string }
+  business_profiles?: { business_name?: string; business_slug?: string | null; location_text?: string; service_area_text?: string }
   users?: { username?: string; profile_picture_url?: string | null }
 }
 type PublicCategory = { category: string; product_count: number }
@@ -163,7 +163,7 @@ export function StoreShowcase() {
           id: slugify(name),
           type: 'category',
           title: name,
-          href: '/marketplace/category/' + slugify(name),
+          href: '/search?q=' + encodeURIComponent(name),
           images: categoryImages,
           count,
         })
@@ -188,7 +188,7 @@ export function StoreShowcase() {
             id: service.id,
             type: 'service',
             title: service.service_title || 'Local service',
-            href: '/marketplace/services/' + service.slug,
+            href: service.business_profiles?.business_slug ? '/store/' + encodeURIComponent(service.business_profiles.business_slug) + '#services' : '/marketplace/services/' + service.slug,
             image: service.service_images?.[0] || undefined,
             detail: service.location_text || service.business_profiles?.service_area_text || service.category || service.price_range || undefined,
           })
@@ -230,7 +230,7 @@ export function StoreShowcase() {
         </p>
       </div>
 
-      <div className="store-showcase-perspective" aria-label="Explore local stores, products, categories and services">
+      <div className="store-showcase-perspective" aria-label="Explore independent stores and the people behind them">
         {rows.map((row, index) => {
           const lane = lanes[index]
           if (!lane.length) return null
@@ -245,7 +245,7 @@ export function StoreShowcase() {
           )
         })}
         {loading && cards.length === 0 && (
-          <div className="store-showcase-loading" role="status">Finding local stores, products and services…</div>
+          <div className="store-showcase-loading" role="status">Finding good places and people near you…</div>
         )}
         {!loading && cards.length === 0 && (
           <div className="store-showcase-loading">New local listings will appear here as vendors join Kamba.</div>

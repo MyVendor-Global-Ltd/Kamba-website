@@ -19,7 +19,7 @@ function ProductShowcaseCard({ product, rowId, interactive }: { product: Showcas
 
   return (
     <Link
-      href={`/marketplace/products/${product.id}`}
+      href={product.store_slug ? `/store/${encodeURIComponent(product.store_slug)}?product=${encodeURIComponent(product.id)}` : `/marketplace/products/${product.id}`}
       className={`store-showcase-card store-showcase-card--${rowId} store-showcase-card--product`}
       aria-label={`${product.name}, ${formatKobo(product.price)}`}
       tabIndex={interactive ? 0 : -1}

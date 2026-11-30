@@ -75,7 +75,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const sidebar = (
     <div className="flex h-full min-h-0 flex-col">
       <div className={cn('flex h-[72px] items-center border-b border-border px-4', expanded ? 'justify-between' : 'justify-center')}>
-        {expanded && <KambaLogo iconSize={40} href="/search" replace />}
+        {expanded && <KambaLogo iconSize={40} href="/store" replace />}
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
@@ -114,7 +114,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     className={cn(
                       'flex w-full items-center rounded-xl py-2.5 text-sm font-medium transition-colors',
                       expanded ? 'gap-3 px-3' : 'justify-center px-0',
-                      isActive ? 'bg-primary-soft text-primary' : 'text-text-secondary hover:bg-ink-raised/70 hover:text-text-primary'
+                      isActive ? 'bg-primary text-primary-foreground shadow-sm' : 'text-text-secondary hover:bg-ink-raised/70 hover:text-text-primary'
                     )}
                   >
                     <span className="relative shrink-0"><Icon className="h-[18px] w-[18px]" />{vendorWorkspaceEnabled && !expanded && (item.href === '/vendor/dashboard' || item.href === '/vendor/profile') && <span aria-label="New vendor workspace tab" className="absolute -right-1 -top-1 h-2 w-2 rounded-full border border-surface bg-primary/70" />}{needsAccountVerification && isAccountItem && requestedTab === 'profile' && <span aria-label="Email or phone verification incomplete" title="Email or phone verification incomplete" className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-surface bg-destructive" />}</span>
@@ -162,27 +162,27 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-40 flex h-[72px] items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur sm:px-6">
+          <header className="sticky top-0 z-40 flex h-[84px] items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur sm:px-7 lg:px-9">
             <div className="flex min-w-0 items-center gap-3">
               <button type="button" onClick={() => { setExpanded(true); setMobileOpen(true) }} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-text-secondary hover:bg-ink-raised lg:hidden" aria-label="Open dashboard menu">
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-text-tertiary">{pathname.startsWith('/vendor') ? 'Vendor workspace' : 'Your account'}</p>
-                <h1 className="truncate text-base font-semibold text-text-primary sm:text-lg">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">{pathname.startsWith('/vendor') ? 'Vendor workspace' : 'Your account'}</p>
+                <h1 className="truncate font-display text-xl font-semibold tracking-tight text-text-primary sm:text-2xl">
                   {pathname === '/account' ? (searchParams.get('tab') === 'profile' ? 'Profile & personal details' : searchParams.get('tab') === 'addresses' ? 'Delivery addresses' : searchParams.get('tab') === 'payment' ? 'Payment preferences' : searchParams.get('tab') === 'settings' ? 'Preferences & security' : 'Your dashboard') : pathname.startsWith('/vendor/dashboard') ? 'Vendor overview' : pathname.startsWith('/vendor/profile') ? 'Business settings' : pathname.startsWith('/vendor/store') ? 'Storefront settings' : pathname.startsWith('/vendor/pickup') ? 'Pickup desk' : pathname.startsWith('/vendor/payments') ? 'Payouts' : pathname.startsWith('/vendor/products') ? 'Products' : pathname.startsWith('/vendor/orders') ? 'Vendor orders' : pathname.startsWith('/orders') ? 'Your orders' : pathname.startsWith('/service-requests') ? 'Service requests' : pathname.startsWith('/notifications') ? 'Notifications' : pathname.startsWith('/vendor') ? 'Vendor workspace' : 'Your workspace'}
                 </h1>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => navigate('/search')} className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-text-secondary hover:bg-ink-raised sm:inline-flex">
-                <Search className="h-4 w-4" /> <span>Back to search</span>
+              <button type="button" onClick={() => navigate('/store')} className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-text-secondary hover:bg-ink-raised sm:inline-flex">
+                <Search className="h-4 w-4" /> <span>Browse stores</span>
               </button>
               <ThemeToggle compact />
               <NotificationBell />
             </div>
           </header>
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <main className="min-w-0 flex-1 px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
             <div className="mx-auto w-full max-w-[1440px]">{children}</div>
           </main>
         </div>

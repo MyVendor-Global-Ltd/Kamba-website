@@ -12,6 +12,7 @@ import { ArrowUpRight, BarChart3, BriefcaseBusiness, MapPin, Package, RefreshCw,
 
 type VendorType = 'products' | 'services' | 'both'
 interface BusinessProfile {
+  business_slug?: string | null
   business_name?: string | null
   location_mode?: string | null
   location_visibility?: 'private' | 'public' | null
@@ -126,7 +127,7 @@ export function LiveVendorDashboard() {
           <CardContent className="space-y-5">
             <div><p className="text-xs uppercase tracking-wider text-text-tertiary">Business name</p><h2 className="mt-1 font-display text-2xl font-bold text-text-primary">{businessName}</h2></div>
             <div className="flex items-start gap-3 rounded-xl border border-border bg-primary-soft/70 p-4"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-text-primary">Business location</p><p className="mt-1 text-sm text-text-secondary">{location}</p><p className="mt-2 text-xs leading-5 text-text-tertiary">{business?.location_text ? business.location_visibility === 'public' ? 'Your address is set to public visibility.' : 'Your exact address is private on public listings.' : 'Add a location or service area to help customers understand where you operate.'}</p></div></div>
-            <div className="flex flex-wrap gap-2"><Link href={settingsHref}><Button><Settings2 className="mr-2 h-4 w-4" /> Edit business profile & location</Button></Link>{store?.slug && <Link href={`/store/${store.slug}`} target="_blank" rel="noreferrer"><Button variant="outline">View storefront</Button></Link>}{service?.slug && <Link href={`/marketplace/services/${service.slug}`} target="_blank" rel="noreferrer"><Button variant="outline">View service page</Button></Link>}</div>
+            <div className="flex flex-wrap gap-2"><Link href={settingsHref}><Button><Settings2 className="mr-2 h-4 w-4" /> Edit business profile & location</Button></Link>{store?.slug && <Link href={`/store/${store.slug}`} target="_blank" rel="noreferrer"><Button variant="outline">View storefront</Button></Link>}{business?.business_slug && <Link href={`/store/${business.business_slug}#services`} target="_blank" rel="noreferrer"><Button variant="outline">View business profile</Button></Link>}</div>
             <p className="text-xs leading-5 text-text-tertiary">Your business location is managed in one place. The same address and visibility settings are shared across your eligible listings.</p>
           </CardContent>
         </Card>

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { useCartContext } from '@/context/CartContext'
 import { usePathname, useRouter } from 'next/navigation'
-import { Bell, ChevronDown, LogOut, Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react'
+import { Bell, BriefcaseBusiness, ChevronDown, LogOut, Menu, Search, ShoppingCart, Store, UserRound, X } from 'lucide-react'
 import { KambaLogo } from '@/components/layout/kamba-logo'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { isMockMode } from '@/lib/mock-api'
@@ -33,16 +33,21 @@ export function Header() {
       <div className="container mx-auto">
         <div className="flex h-[68px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <KambaLogo iconSize={isRootPage ? 56 : 42} href={state.isAuthenticated ? '/search' : '/'} />
+            <KambaLogo iconSize={isRootPage ? 56 : 42} href={state.isAuthenticated ? '/store' : '/'} />
             {!isRootPage && <span className="hidden h-6 w-px bg-border sm:block" />}
-            {!isRootPage && <span className="hidden text-sm font-medium text-text-secondary sm:block">Marketplace</span>}
+            {!isRootPage && <span className="hidden text-sm font-medium text-text-secondary sm:block">Local discovery</span>}
             {isMockMode && <span className="hidden rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-text-primary md:inline-flex">Prototype</span>}
           </div>
 
+          <nav className="hidden shrink-0 items-center gap-5 text-sm font-semibold text-text-secondary xl:flex" aria-label="Main navigation">
+            <Link href="/store" className="transition-colors hover:text-primary">Stores</Link>
+            <Link href="/community" className="transition-colors hover:text-primary">Community</Link>
+          </nav>
+
           <Link href="/search" className="hidden max-w-xl flex-1 items-center gap-3 rounded-xl border border-border bg-ink-raised/50 px-4 py-2.5 text-sm text-text-tertiary transition-colors hover:border-primary/40 hover:text-text-secondary lg:flex">
             <Search className="h-4 w-4" />
-            <span>Search products, services and stores</span>
-            <span className="ml-auto text-xs text-text-tertiary">Discover</span>
+            <span>Search stores, products and local talent</span>
+            <span className="ml-auto text-xs text-text-tertiary">Search</span>
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -86,7 +91,9 @@ export function Header() {
             <ChevronDown className="h-4 w-4 text-text-tertiary" />
           </div>
           <nav className="space-y-1" aria-label="Public navigation">
-            <Link href="/search" onClick={closeMenu} className={menuLinkClass('/search')}><Search className="h-[18px] w-[18px]" />Discover</Link>
+            <Link href="/store" onClick={closeMenu} className={menuLinkClass('/store')}><Store className="h-[18px] w-[18px]" />Browse stores</Link>
+            <Link href="/community" onClick={closeMenu} className={menuLinkClass('/community')}><BriefcaseBusiness className="h-[18px] w-[18px]" />Discover local work</Link>
+            <Link href="/search" onClick={closeMenu} className={menuLinkClass('/search')}><Search className="h-[18px] w-[18px]" />Search Kamba</Link>
             <Link href={state.isAuthenticated ? '/notifications' : '/auth/login'} onClick={closeMenu} className={menuLinkClass('/notifications')}><Bell className="h-[18px] w-[18px]" />Notifications</Link>
             {state.isAuthenticated ? (
               <Link href="/account" onClick={closeMenu} className={menuLinkClass('/account')}><UserRound className="h-[18px] w-[18px]" />Dashboard</Link>
