@@ -33,15 +33,15 @@ export function Header() {
       <div className="container mx-auto">
         <div className="flex h-[68px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <KambaLogo iconSize={isRootPage ? 56 : 42} href={state.isAuthenticated ? '/store' : '/'} />
+            <KambaLogo iconSize={isRootPage ? 56 : 42} href="/" />
             {!isRootPage && <span className="hidden h-6 w-px bg-border sm:block" />}
             {!isRootPage && <span className="hidden text-sm font-medium text-text-secondary sm:block">Local discovery</span>}
             {isMockMode && <span className="hidden rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-text-primary md:inline-flex">Prototype</span>}
           </div>
 
           <nav className="hidden shrink-0 items-center gap-5 text-sm font-semibold text-text-secondary xl:flex" aria-label="Main navigation">
-            <Link href="/store" className="transition-colors hover:text-primary">Stores</Link>
-            <Link href="/community" className="transition-colors hover:text-primary">Community</Link>
+            <Link href="/stores" className="transition-colors hover:text-primary">Stores</Link>
+            <Link href="/discover" className="transition-colors hover:text-primary">Discover</Link>
           </nav>
 
           <Link href="/search" className="hidden max-w-xl flex-1 items-center gap-3 rounded-xl border border-border bg-ink-raised/50 px-4 py-2.5 text-sm text-text-tertiary transition-colors hover:border-primary/40 hover:text-text-secondary lg:flex">
@@ -65,8 +65,8 @@ export function Header() {
             )}
 
             {!state.isLoading && !isVendor && (
-              <Link href="/vendor/onboard" className="hidden rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover md:inline-flex">
-                Sell on Kamba
+              <Link href="/sell" className="hidden rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover md:inline-flex">
+                Open your store
               </Link>
             )}
 
@@ -91,8 +91,8 @@ export function Header() {
             <ChevronDown className="h-4 w-4 text-text-tertiary" />
           </div>
           <nav className="space-y-1" aria-label="Public navigation">
-            <Link href="/store" onClick={closeMenu} className={menuLinkClass('/store')}><Store className="h-[18px] w-[18px]" />Browse stores</Link>
-            <Link href="/community" onClick={closeMenu} className={menuLinkClass('/community')}><BriefcaseBusiness className="h-[18px] w-[18px]" />Discover local work</Link>
+            <Link href="/stores" onClick={closeMenu} className={menuLinkClass('/stores')}><Store className="h-[18px] w-[18px]" />Browse stores</Link>
+            <Link href="/discover" onClick={closeMenu} className={menuLinkClass('/discover')}><BriefcaseBusiness className="h-[18px] w-[18px]" />Discover the network</Link>
             <Link href="/search" onClick={closeMenu} className={menuLinkClass('/search')}><Search className="h-[18px] w-[18px]" />Search Kamba</Link>
             <Link href={state.isAuthenticated ? '/notifications' : '/auth/login'} onClick={closeMenu} className={menuLinkClass('/notifications')}><Bell className="h-[18px] w-[18px]" />Notifications</Link>
             {state.isAuthenticated ? (
@@ -103,7 +103,7 @@ export function Header() {
                 <Link href="/auth/register" onClick={closeMenu} className={menuLinkClass('/auth/register')}>Create account</Link>
               </>
             )}
-            {!isVendor && <Link href="/vendor/onboard" onClick={closeMenu} className="mt-2 flex items-center justify-between rounded-xl bg-primary-soft px-3 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"><span>Become a vendor</span><span aria-hidden="true">→</span></Link>}
+            {!isVendor && <Link href="/sell" onClick={closeMenu} className="mt-2 flex items-center justify-between rounded-xl bg-primary-soft px-3 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/15"><span>Open your store</span><span aria-hidden="true">→</span></Link>}
             {state.isAuthenticated && (
               <button type="button" onClick={() => { closeMenu(); void logout().then(() => router.replace('/')) }} className="mt-2 flex w-full items-center gap-3 rounded-xl border-t border-border px-3 py-3 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10">
                 <LogOut className="h-[18px] w-[18px]" />Logout

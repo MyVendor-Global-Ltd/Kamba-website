@@ -1,6 +1,5 @@
-import '../editorial-discovery.css'
-import CommunityDirectory from '@/components/community/CommunityDirectory'
+import { redirect } from 'next/navigation'
 
-export default function CommunityPage() {
-  return <CommunityDirectory />
+export default function LegacyCommunityPage() {
+  redirect('/discover')
 }

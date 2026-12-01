@@ -34,7 +34,7 @@ const siteStructuredData = {
       '@id': 'https://www.kamba.ng/#organization',
       name: 'Kamba',
       url: 'https://www.kamba.ng',
-      description: 'A Nigerian hyperlocal marketplace for discovering products, independent stores and local services.',
+      description: 'A Nigerian discovery network where people find independent stores, products, services and local talent.',
       areaServed: { '@type': 'Country', name: 'Nigeria' },
     },
     {
@@ -59,24 +59,24 @@ const siteStructuredData = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Kamba | Buy, Sell & Discover Local Stores in Nigeria',
+    default: 'Kamba | Discover stores, services and local talent',
     template: '%s | Kamba',
   },
-  description: 'Discover products, independent shops and trusted services near you in Nigeria. Compare local prices, shop from nearby sellers and arrange convenient delivery or pickup with Kamba.',
+  description: 'Discover independent stores, products, services and useful local talent in Nigeria. Open your own store and let people around you find it.',
   applicationName: 'Kamba',
   icons: { icon: [{ url: '/kamba-vertical-logo.png', type: 'image/png' }], shortcut: ['/kamba-vertical-logo.png'], apple: [{ url: '/kamba-vertical-logo.png', type: 'image/png' }] },
   category: 'shopping',
   openGraph: {
     type: 'website',
     siteName: 'Kamba',
-    title: 'Kamba | Buy, Sell & Discover Local Stores in Nigeria',
-    description: 'Shop products, discover independent stores and find useful services around you across Nigeria.',
+    title: 'Kamba | Discover stores, services and local talent',
+    description: 'Find what people and businesses around you offer, or open your own store on Kamba.',
     locale: 'en_NG',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Kamba | Buy, Sell & Discover Local Stores in Nigeria',
-    description: 'Shop products, discover independent stores and find useful services around you across Nigeria.',
+    title: 'Kamba | Discover stores, services and local talent',
+    description: 'Find what people and businesses around you offer, or open your own store on Kamba.',
   },
   robots: {
     index: true,

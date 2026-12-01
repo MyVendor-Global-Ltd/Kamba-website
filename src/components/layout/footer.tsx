@@ -7,15 +7,15 @@ export function Footer() {
   const { state } = useAuth()
   const accountHref = state.isLoading || state.isAuthenticated ? '/account' : '/auth/login?callbackUrl=%2Faccount'
   const ordersHref = state.isLoading || state.isAuthenticated ? '/orders' : '/auth/login?callbackUrl=%2Forders'
-  const vendorHref = state.isLoading || state.isAuthenticated ? '/vendor/onboard' : '/auth/login?callbackUrl=%2Fvendor%2Fonboard'
+  const vendorHref = state.isLoading || state.isAuthenticated ? '/sell' : '/auth/login?callbackUrl=%2Fsell'
   const dashboardHref = state.isLoading || state.isAuthenticated ? '/vendor/dashboard' : '/auth/login?callbackUrl=%2Fvendor%2Fdashboard'
 
   const linkGroups = [
     {
       title: 'Discover',
       links: [
-        { label: 'Stores', href: '/store' },
-        { label: 'Community', href: '/community' },
+        { label: 'Stores', href: '/stores' },
+        { label: 'Discover', href: '/discover' },
         { label: 'Search', href: '/search' },
       ],
     },
@@ -30,7 +30,7 @@ export function Footer() {
     {
       title: 'For vendors',
       links: [
-        { label: 'Sell on Kamba', href: vendorHref },
+        { label: 'Open your store', href: vendorHref },
         { label: 'Vendor dashboard', href: dashboardHref },
       ],
     },
