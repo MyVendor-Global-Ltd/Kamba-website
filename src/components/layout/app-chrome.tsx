@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -13,9 +14,9 @@ function AuthLegalFooter() {
     <footer className="mx-auto w-full max-w-md px-6 py-6 text-center text-xs text-text-tertiary">
       <p>
         By continuing, you agree to Kamba&apos;s{' '}
-        <a href="/terms" className="font-medium text-text-secondary transition-colors hover:text-primary">Terms and Conditions</a>
+        <Link href="/terms" className="font-medium text-text-secondary transition-colors hover:text-primary">Terms and Conditions</Link>
         {' '}and{' '}
-        <a href="/privacy" className="font-medium text-text-secondary transition-colors hover:text-primary">Privacy Policy</a>.
+        <Link href="/privacy" className="font-medium text-text-secondary transition-colors hover:text-primary">Privacy Policy</Link>.
       </p>
     </footer>
   )
@@ -26,7 +27,6 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   const { state } = useAuth()
   const isAuthRoute = pathname === '/auth' || pathname.startsWith('/auth/')
   const isOtpVerificationRoute = pathname === '/auth/otp/verify'
-  const isStorefrontRoute = /^\/store\/[^/]+$/.test(pathname)
   const isDashboardRoute = state.isAuthenticated && (
     pathname === '/account' || pathname.startsWith('/account/') ||
     pathname === '/orders' || (pathname.startsWith('/orders/') && pathname !== '/orders/confirmation') ||
@@ -83,7 +83,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {!isAuthRoute && !isDashboardRoute && !isStorefrontRoute && <Header />}
+      {!isAuthRoute && !isDashboardRoute && <Header />}
       {isDashboardRoute ? (
         <AuthGuard><DashboardShell><div key={pathname} className="app-main page-enter min-w-0 w-full">{children}</div></DashboardShell></AuthGuard>
       ) : (
