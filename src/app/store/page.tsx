@@ -1,6 +1,5 @@
-import '../editorial-discovery.css'
-import StoreDirectory from '@/components/store/StoreDirectory'
+import { redirect } from 'next/navigation'
 
-export default function StoreDirectoryPage() {
-  return <StoreDirectory />
+export default function LegacyStoreDirectoryPage() {
+  redirect('/stores')
 }

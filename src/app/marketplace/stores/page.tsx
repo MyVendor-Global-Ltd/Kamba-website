@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
 
-export default function LegacyStoresPage() {
-  redirect('/store')
+export default function LegacyMarketplaceStoresPage() {
+  redirect('/stores')
 }

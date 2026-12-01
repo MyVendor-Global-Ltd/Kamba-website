@@ -40,10 +40,10 @@ function validDate(value: unknown): Date | undefined {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: absolute('/'), changeFrequency: 'daily', priority: 1 },
-    { url: absolute('/marketplace'), changeFrequency: 'daily', priority: 0.9 },
-    { url: absolute('/marketplace/products'), changeFrequency: 'daily', priority: 0.9 },
-    { url: absolute('/marketplace/stores'), changeFrequency: 'daily', priority: 0.9 },
-    { url: absolute('/marketplace/services'), changeFrequency: 'daily', priority: 0.9 },
+    { url: absolute('/discover'), changeFrequency: 'daily', priority: 0.95 },
+    { url: absolute('/stores'), changeFrequency: 'daily', priority: 0.9 },
+    { url: absolute('/marketplace/services'), changeFrequency: 'daily', priority: 0.8 },
+    { url: absolute('/about'), changeFrequency: 'monthly', priority: 0.6 },
     { url: absolute('/sell-online-in-nigeria'), changeFrequency: 'monthly', priority: 0.8 },
   ]
 
