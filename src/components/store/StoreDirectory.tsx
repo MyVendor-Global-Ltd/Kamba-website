@@ -20,15 +20,10 @@ export default function StoresPage() {
   const [stores, setStores] = useState<MarketplaceStore[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [category, setCategory] = useState('All')
+  const [category, setCategory] = useState(() => typeof window === 'undefined' ? 'All' : new URLSearchParams(window.location.search).get('category') || 'All')
   const [query, setQuery] = useState('')
   const [nearbyOnly, setNearbyOnly] = useState(false)
   const { coords, getLocation, loading: locating, error: locationError } = useLocation()
-
-  useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get('category')
-    if (initial) setCategory(initial)
-  }, [])
 
   const loadStores = useCallback(async () => {
     setLoading(true)
@@ -51,6 +46,8 @@ export default function StoresPage() {
     }
   }, [coords])
 
+  // This effect synchronizes the directory with the API and location context.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void loadStores() }, [loadStores])
 
   const categories = useMemo(() => ['All', ...Array.from(new Set(stores.map((store) => store.category).filter(Boolean) as string[])).sort()], [stores])
@@ -63,7 +60,7 @@ export default function StoresPage() {
       const matchesNearby = !nearbyOnly || !coords || typeof store.distance_km === 'number'
       return matchesCategory && matchesQuery && matchesNearby
     }).sort((a, b) => nearbyOnly ? (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity) : 0)
-  }, [stores, category, query, nearbyOnly])
+  }, [stores, category, query, nearbyOnly, coords])
 
   const activateNearby = () => {
     setNearbyOnly(true)

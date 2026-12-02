@@ -81,6 +81,12 @@ export function Header() {
             </button>
           </div>
         </div>
+        <div className="kamba-header-search-mobile pb-3 lg:hidden">
+          <Link href="/search" className="flex h-11 items-center gap-3 border border-border bg-surface px-3 text-sm text-text-tertiary" aria-label="Search stores, products and local talent">
+            <Search className="h-4 w-4 text-primary" />
+            <span>Search stores, products and local talent</span>
+          </Link>
+        </div>
       </div>
 
       {menuOpen && (
