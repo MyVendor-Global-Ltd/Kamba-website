@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ArrowDownRight, ArrowRight, MapPin, MoveUpRight } from 'lucide-react'
 import { getSeoBusiness, getSeoStore, getSeoStoreProducts, getSeoService, getSeoProduct } from '@/lib/seo-data'
-import { KambaLogo } from '@/components/layout/kamba-logo'
 import { StorefrontSlideshow } from '@/components/storefront/storefront-slideshow'
 import type { Product } from '@/types/commerce'
 import ProductDetailClientPage from '@/app/marketplace/products/[id]/client-page'
@@ -18,8 +17,43 @@ type Business = {
   store?: { slug?: string; store_name?: string; description?: string | null; category?: string; store_image_url?: string | null; store_logo_url?: string | null; store_slideshow_images?: string[] | null; store_logo_in_slideshow?: boolean; follower_count?: number } | null
   services?: { slug?: string; service_title?: string; category?: string; description?: string | null; service_images?: string[] | null } | null
 }
+type StoreData = {
+  slug?: string; store_name?: string; description?: string | null; category?: string
+  store_image_url?: string | null; store_logo_url?: string | null; store_slideshow_images?: string[] | null
+  store_logo_in_slideshow?: boolean; follower_count?: number
+}
+type ServiceData = {
+  slug?: string; service_title?: string; name?: string; category?: string
+  description?: string | null; service_images?: string[] | null
+}
 const money = (value: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(value / 100)
 const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
+
+function normalizeProduct(value: unknown): Product | null {
+  if (!value || typeof value !== 'object') return null
+  const raw = value as Record<string, unknown>
+  if (typeof raw.id !== 'string' || typeof raw.name !== 'string') return null
+  const images = Array.isArray(raw.images) ? raw.images.filter((image): image is string => typeof image === 'string' && image.length > 0) : []
+  const videos = Array.isArray(raw.videos) ? raw.videos.filter((video): video is string => typeof video === 'string' && video.length > 0) : []
+  return {
+    ...raw,
+    id: raw.id,
+    name: raw.name,
+    description: typeof raw.description === 'string' ? raw.description : undefined,
+    price: Number(raw.price) || 0,
+    stock_quantity: Math.max(0, Number(raw.stock_quantity) || 0),
+    image_url: typeof raw.image_url === 'string' ? raw.image_url : images[0],
+    images,
+    videos,
+    store_id: typeof raw.store_id === 'string' ? raw.store_id : '',
+    store_name: typeof raw.store_name === 'string' ? raw.store_name : undefined,
+    store_slug: typeof raw.store_slug === 'string' ? raw.store_slug : undefined,
+    is_active: raw.is_active !== false,
+    in_stock: typeof raw.in_stock === 'boolean' ? raw.in_stock : Number(raw.stock_quantity) > 0,
+    created_at: typeof raw.created_at === 'string' ? raw.created_at : '',
+    updated_at: typeof raw.updated_at === 'string' ? raw.updated_at : '',
+  } as Product
+}
 
 async function load(slug: string) {
   let raw = await getSeoBusiness(slug) as Business | null
@@ -36,7 +70,7 @@ async function load(slug: string) {
     raw.services?.slug ? getSeoService(raw.services.slug) : Promise.resolve(null),
   ])
   const products = raw.store?.slug ? (await getSeoStoreProducts(raw.store.slug) as Product[]).map((product) => ({ ...product, business_slug: raw.slug })) : []
-  return { business: raw, store: store as Record<string, any> | null, service: service as Record<string, any> | null, products }
+  return { business: raw, store: store as StoreData | null, service: service as ServiceData | null, products }
 }
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ slug }, query] = await Promise.all([params, searchParams])
@@ -68,7 +102,7 @@ export default async function BusinessStorefront({ params, searchParams }: Props
   // A stale/legacy store slug (or a temporary business-profile lookup failure)
   // should never prevent a valid public product ID from rendering.
   if (isProductId) {
-    const product = await getSeoProduct(selectedProduct) as Product | null
+    const product = normalizeProduct(await getSeoProduct(selectedProduct))
     return <ProductDetailClientPage initialProduct={product} productId={selectedProduct} storefrontSlug={slug} />
   }
 
@@ -101,11 +135,6 @@ export default async function BusinessStorefront({ params, searchParams }: Props
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(schema) }} />
     <div className="kvist-mobile-storefront">
-    <div className="kvist-mobile-topbar">
-      <Link href="/store" className="kvist-mobile-back" aria-label="Back to stores">←</Link>
-      <KambaLogo href="/" iconSize={29} className="kvist-store-brand" />
-      <div className="kvist-mobile-top-actions"><Link href="/search" aria-label="Search Kamba">⌕</Link><Link href="/cart" aria-label="Shopping bag">Bag</Link></div>
-    </div>
     <section className="kvist-mobile-cover" aria-label={name + " store cover"}>
       <StorefrontSlideshow images={slideshowImages} storeName={name} logoUrl={store?.store_logo_url || undefined} includeLogoSlide={store?.store_logo_in_slideshow === true} />
       <div className="kvist-mobile-cover-shade" />
@@ -134,11 +163,8 @@ export default async function BusinessStorefront({ params, searchParams }: Props
     </section>}
     {hasServices && <section id="mobile-services" className="kvist-mobile-service"><div className="kvist-mobile-section-heading"><div><p className="kvist-kicker">NEED A SERVICE?</p><h2>Good work.<br/><em>Done with care.</em></h2></div></div><article><div className="kvist-mobile-service-image" style={{backgroundImage: service?.service_images?.[0] ? `url("${service.service_images[0]}")` : undefined}}/><div className="kvist-mobile-service-copy"><p className="kvist-kicker">{service?.category || "SERVICES"}</p><h3>{service?.service_title || service?.name || business.name}</h3><p>{service?.description || "Explore the services offered by this business."}</p><Link href={`/marketplace/services/${service?.slug || ""}`} className="kvist-dark-button">Request this service <ArrowRight size={15}/></Link></div></article></section>}
     <section id="mobile-about" className="kvist-mobile-map-section"><div><p className="kvist-kicker">FIND THE BUSINESS</p><h2>Know the<br/><em>area.</em></h2>{visibleLocation && <p className="kvist-mobile-location"><MapPin size={14}/>{visibleLocation}</p>}</div>{visibleLocation ? <iframe title={"Map showing " + business.name + " area"} src={`https://www.google.com/maps?q=${encodeURIComponent(visibleLocation)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/> : <div className="kvist-mobile-map-placeholder">Location details coming soon</div>}</section>
-    <nav className="kvist-mobile-bottom-nav" aria-label="Main navigation"><Link href="/">Home</Link><Link href="/search">Search</Link><Link href="/marketplace/stores">Stores</Link><Link href="/cart">Bag</Link></nav>
-
     </div>
     <div className="kvist-storefront kvist-desktop-storefront">
-    <div className="kvist-store-nav"><KambaLogo href="/" iconSize={35} className="kvist-store-brand" /><nav aria-label="Store sections">{hasProducts && <a href="#products">Products</a>}{hasServices && <a href="#services">Services</a>}<a href="#about">About</a></nav><div className="kvist-nav-actions"><Link href="/search">Search</Link><Link href="/cart" className="kvist-bag">Bag <span>↗</span></Link></div></div>
     <section className="kvist-hero"><div className="kvist-hero-copy"><p className="kvist-kicker">A BUSINESS ON KAMBA <span>·</span> {business.is_verified ? 'VERIFIED' : 'LOCAL BUSINESS'}</p><h1>{name}</h1><p className="kvist-hero-description">{description}</p><div className="kvist-hero-meta">{visibleLocation && <span><MapPin size={14}/>{visibleLocation}</span>}{business.follower_count ? <span>{business.follower_count.toLocaleString()} followers</span> : null}</div><div className="kvist-hero-ctas">{hasProducts && <a href="#products" className="kvist-dark-button">Explore products <ArrowDownRight size={16}/></a>}{hasServices && <a href="#services" className="kvist-light-button">Explore services <ArrowRight size={15}/></a>}</div></div><StorefrontSlideshow images={slideshowImages} storeName={name} logoUrl={store?.store_logo_url || undefined} includeLogoSlide={store?.store_logo_in_slideshow === true} /></section>
     <section className="kvist-business-overview" aria-label={name + " business overview"}><div className="kvist-business-stat"><strong>{(store?.follower_count ?? business.follower_count ?? 0).toLocaleString()}</strong><span>Followers</span></div><div className="kvist-business-stat"><strong>{products.length.toLocaleString()}</strong><span>Products listed</span></div><div className="kvist-business-stat"><strong>{totalViews.toLocaleString()}</strong><span>Product views</span></div><div className="kvist-business-stat"><strong>{categories.length.toLocaleString()}</strong><span>Collections</span></div><div className="kvist-business-stat"><strong>{business.is_verified ? "Verified" : "On Kamba"}</strong><span>Business status</span></div></section>
     {hasProducts && <section id="products" className="kvist-section"><div className="kvist-section-heading"><div><p className="kvist-kicker">01 / THE COLLECTION</p><h2>Find your<br/><em>next favourite.</em></h2></div><span>{selectedProduct ? `${catalogueProducts.length} matches for “${selectedProduct}”` : `${products.length} ${products.length === 1 ? 'piece' : 'pieces'}`}</span></div>{selectedProduct && <div className="kvist-search-filter"><span>Showing matches for <strong>{selectedProduct}</strong></span><Link href={`/store/${encodeURIComponent(business.slug)}`} className="kvist-clear-filter">Clear search</Link></div>}{categories.length > 0 && !selectedProduct && <nav className="kvist-category-pills" aria-label="Browse product collections">{categories.map((category) => <a href={"#category-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-")} key={category}>{category}<span>{products.filter((product) => product.category === category).length}</span></a>)}</nav>}{selectedProduct ? (featuredProduct ? <div className="kvist-catalogue-results">

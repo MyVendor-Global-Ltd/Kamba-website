@@ -21,10 +21,34 @@ type ProductResponse = Product & {
   review_count?: number
 }
 
+function normalizeProduct(value: ProductResponse | Product): Product {
+  const raw = value as ProductResponse & Record<string, unknown>
+  const images = Array.isArray(raw.images) ? raw.images.filter((image): image is string => typeof image === 'string' && image.length > 0) : []
+  const videos = Array.isArray(raw.videos) ? raw.videos.filter((video): video is string => typeof video === 'string' && video.length > 0) : []
+  return {
+    ...raw,
+    id: typeof raw.id === 'string' ? raw.id : '',
+    name: typeof raw.name === 'string' ? raw.name : 'Kamba product',
+    description: typeof raw.description === 'string' ? raw.description : undefined,
+    price: Number(raw.price) || 0,
+    stock_quantity: Math.max(0, Number(raw.stock_quantity) || 0),
+    image_url: typeof raw.image_url === 'string' ? raw.image_url : images[0],
+    images,
+    videos,
+    store_id: typeof raw.store_id === 'string' ? raw.store_id : '',
+    store_name: typeof raw.store_name === 'string' ? raw.store_name : undefined,
+    store_slug: typeof raw.store_slug === 'string' ? raw.store_slug : undefined,
+    is_active: raw.is_active !== false,
+    in_stock: typeof raw.in_stock === 'boolean' ? raw.in_stock : Number(raw.stock_quantity) > 0,
+    created_at: typeof raw.created_at === 'string' ? raw.created_at : '',
+    updated_at: typeof raw.updated_at === 'string' ? raw.updated_at : '',
+  } as Product
+}
+
 export default function ProductDetailPage({ initialProduct, productId, storefrontSlug }: { initialProduct?: Product | null; productId?: string; storefrontSlug?: string }) {
   const params = useParams()
   const id = productId || (params?.id as string) || ''
-  const [product, setProduct] = useState<Product | null>(initialProduct ?? null)
+  const [product, setProduct] = useState<Product | null>(initialProduct ? normalizeProduct(initialProduct) : null)
   const storefrontHref = storefrontSlug ? `/store/${encodeURIComponent(storefrontSlug)}` : product?.store_slug ? `/store/${encodeURIComponent(product.store_slug)}` : '/store'
   const [loading, setLoading] = useState(!initialProduct)
   const [error, setError] = useState('')
@@ -41,8 +65,11 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
   useEffect(() => {
     let active = true
     if (initialProduct?.id === id) {
-      setProduct(initialProduct)
-      setLoading(false)
+      queueMicrotask(() => {
+        if (!active) return
+        setProduct(normalizeProduct(initialProduct))
+        setLoading(false)
+      })
       apiJson<{ items: Array<{ product_id: string }> }>('/marketplace/wishlist')
         .then((wishlist) => {
           if (active) setIsSaved(wishlist.items.some((item) => item.product_id === id))
@@ -50,19 +77,19 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
         .catch(() => undefined)
       return () => { active = false }
     }
-    setLoading(true)
+    queueMicrotask(() => { if (active) setLoading(true) })
     apiJson<ProductResponse>(`/commerce/products/${id}`)
       .then((data) => {
         if (!active) return
         const item = data.product || data
-        setProduct({
+        setProduct(normalizeProduct({
           ...item,
           // The public product endpoint only returns active products; older response shapes omit is_active.
           is_active: item.is_active ?? true,
           image_url: item.image_url || item.images?.[0],
           compare_at_price: item.compare_at_price ?? data.original_price,
           store_slug: item.store_slug || data.store_slug,
-        })
+        }))
         setLoading(false)
         apiJson<{ items: Array<{ product_id: string }> }>('/marketplace/wishlist')
           .then((wishlist) => {
@@ -79,12 +106,12 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
   }, [id, initialProduct])
 
   useEffect(() => {
-    if (!product?.store_slug && !product?.store_id) {
-      setRelatedProducts([])
-      return
-    }
     let active = true
-    setRelatedLoading(true)
+    if (!product?.store_slug && !product?.store_id) {
+      queueMicrotask(() => { if (active) setRelatedProducts([]) })
+      return () => { active = false }
+    }
+    queueMicrotask(() => { if (active) setRelatedLoading(true) })
     apiJson<{ products: Product[] }>('/commerce/products', {
       params: { store: product.store_slug || product.store_id, search: product.name, limit: 40, stock_status: 'in_stock' },
     })
@@ -102,11 +129,11 @@ export default function ProductDetailPage({ initialProduct, productId, storefron
   }, [product?.id, product?.store_slug, product?.store_id, product?.category, product?.name])
 
   useEffect(() => {
-    if (!product?.category) {
-      setRecommendedProducts([])
-      return
-    }
     let active = true
+    if (!product?.category) {
+      queueMicrotask(() => { if (active) setRecommendedProducts([]) })
+      return () => { active = false }
+    }
     apiJson<{ products: Product[] }>('/commerce/products', {
       params: { category: product.category, limit: 24, stock_status: 'in_stock' },
     }).then((data) => {

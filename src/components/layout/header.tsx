@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { useCartContext } from '@/context/CartContext'
 import { usePathname, useRouter } from 'next/navigation'
-import { Bell, BriefcaseBusiness, ChevronDown, LogOut, Menu, Search, ShoppingCart, Store, UserRound, X } from 'lucide-react'
+import { Bell, ChevronDown, LogOut, Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react'
 import { KambaLogo } from '@/components/layout/kamba-logo'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { isMockMode } from '@/lib/mock-api'
@@ -18,7 +18,6 @@ export function Header() {
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
   const isVendor = state.user?.role === 'vendor'
-  const isRootPage = pathname === '/'
   const closeMenu = () => setMenuOpen(false)
 
   const menuLinkClass = (href: string) =>
@@ -33,9 +32,9 @@ export function Header() {
       <div className="container mx-auto">
         <div className="flex h-[68px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <KambaLogo iconSize={isRootPage ? 56 : 42} href="/" />
-            {!isRootPage && <span className="hidden h-6 w-px bg-border sm:block" />}
-            {!isRootPage && <span className="hidden text-sm font-medium text-text-secondary sm:block">Local discovery</span>}
+            <KambaLogo iconSize={48} href="/" />
+            <span className="hidden h-6 w-px bg-border sm:block" />
+            <span className="hidden text-sm font-medium text-text-secondary sm:block">Local discovery</span>
             {isMockMode && <span className="hidden rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-text-primary md:inline-flex">Prototype</span>}
           </div>
 
@@ -91,8 +90,6 @@ export function Header() {
             <ChevronDown className="h-4 w-4 text-text-tertiary" />
           </div>
           <nav className="space-y-1" aria-label="Public navigation">
-            <Link href="/stores" onClick={closeMenu} className={menuLinkClass('/stores')}><Store className="h-[18px] w-[18px]" />Browse stores</Link>
-            <Link href="/discover" onClick={closeMenu} className={menuLinkClass('/discover')}><BriefcaseBusiness className="h-[18px] w-[18px]" />Discover the network</Link>
             <Link href="/search" onClick={closeMenu} className={menuLinkClass('/search')}><Search className="h-[18px] w-[18px]" />Search Kamba</Link>
             <Link href={state.isAuthenticated ? '/notifications' : '/auth/login'} onClick={closeMenu} className={menuLinkClass('/notifications')}><Bell className="h-[18px] w-[18px]" />Notifications</Link>
             {state.isAuthenticated ? (

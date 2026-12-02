@@ -335,3 +335,22 @@
 .kvist-storefront .kvist-hero-ctas a,.kvist-mobile-actions a{transition:transform 180ms ease,box-shadow 180ms ease}
 .kvist-storefront .kvist-hero-ctas a:hover,.kvist-mobile-actions a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(25,67,43,.12)}
 @media(max-width:600px){.account-dashboard-editorial:before{margin-bottom:-10px;font-size:8px}.kvist-storefront .kvist-hero-copy:after{display:none}.vendor-dashboard-editorial>div>header,.vendor-dashboard-editorial>header{position:relative}.vendor-dashboard-editorial main{padding-inline:14px}.vendor-dashboard-editorial [data-slot='card']{border-radius:16px}.kvist-catalogue-empty{min-height:210px;padding:30px 18px}}
+
+/* Final storefront alignment: shared Kamba header owns navigation. */
+.kvist-storefront { padding: 0 clamp(12px, 2.2vw, 32px) 32px; }
+.kvist-storefront .kvist-hero-copy,
+.kvist-storefront .kvist-about-copy,
+.kvist-storefront .kvist-service-section { border-radius: 12px; }
+.kvist-storefront .kvist-hero-visual,
+.kvist-storefront .kvist-map-frame,
+.kvist-storefront .kvist-service-image,
+.kvist-storefront .kvist-product-image { border-radius: 10px; }
+.kvist-mobile-storefront { max-width: none; margin-inline: 0; padding: 0 0 30px; }
+.kvist-mobile-storefront .kvist-mobile-cover { margin-top: 0; border-radius: 10px; }
+.kvist-mobile-topbar,
+.kvist-mobile-bottom-nav,
+.kvist-store-nav { display: none !important; }
+@media(max-width:600px){
+  .kvist-storefront { padding: 0 9px 24px; }
+  .kvist-mobile-storefront { padding-bottom: 24px; }
+}
