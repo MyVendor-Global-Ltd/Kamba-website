@@ -66,7 +66,7 @@ export function Footer() {
           <Link href="/" className="kamba-footer-wordmark" aria-label="Kamba home">
             KAMBA
           </Link>
-          <p className="kamba-footer-tagline">Makes it easy...</p>
+          <p className="kamba-footer-tagline">Find what your area offers.</p>
         </div>
 
         <div className="kamba-footer-bottom">
